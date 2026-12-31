@@ -45,7 +45,7 @@ export interface SculptedFiguresSystem {
  * 1. Smiling Golden 3D Sun Charm (Opening & sunlit gallery 0.00 - 0.44)
  * 2. Sculpted 3D Strawberry Matcha Latte Cup (Near caterpillar & late gallery 0.40 - 0.65, interactive!)
  * 3. Floating Blush Keepsake Envelope with Glossy 3D Rose Wax Seal (Letter chapter 0.66 - 0.86)
- * 4. Glowing Smiling 3D Crescent Moon + Plump Pastel Clay Stars & Hearts (Midnight sky 0.68 - 1.00)
+ * 4. Glowing Smiling 3D Crescent Moon + Plump Pastel Clay Stars (Midnight sky 0.68 - 1.00)
  */
 export function createSculptedFigures(): SculptedFiguresSystem {
   const group = new THREE.Group();
@@ -77,23 +77,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
     roughness: 0.34,
   });
 
-  // Heart & Star shared geometries for bursts and midnight charms
-  const heartShape = new THREE.Shape();
-  heartShape.moveTo(0, -0.1);
-  heartShape.bezierCurveTo(0.1, -0.01, 0.145, 0.08, 0.072, 0.125);
-  heartShape.bezierCurveTo(0.028, 0.145, 0.0, 0.1, 0, 0.072);
-  heartShape.bezierCurveTo(0, 0.1, -0.028, 0.145, -0.072, 0.125);
-  heartShape.bezierCurveTo(-0.145, 0.08, -0.1, -0.01, 0, -0.1);
-  const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
-    depth: 0.05,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.02,
-    bevelThickness: 0.02,
-  });
-  heartGeo.center();
-
+  // Plump Clay Star shared geometry for charms, wax-seal stamp, and tap bursts
   const starShape = new THREE.Shape();
   const starPts = 5;
   for (let i = 0; i < starPts * 2; i++) {
@@ -118,7 +102,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
   const sparkleGeo = new THREE.OctahedronGeometry(0.055, 0);
   const eyeSphereGeo = new THREE.SphereGeometry(0.042, 16, 12);
   const catchDotGeo = new THREE.SphereGeometry(0.014, 10, 8);
-  geometries.push(heartGeo, clayStarGeo, sparkleGeo, eyeSphereGeo, catchDotGeo);
+  geometries.push(clayStarGeo, sparkleGeo, eyeSphereGeo, catchDotGeo);
 
   materials.push(darkEyeMat, whiteCatchMat, rosyBlushMat, smileCocoaMat);
 
@@ -506,7 +490,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
   flapMesh.position.z = 0.042;
   envPivot.add(flapMesh);
 
-  // Glossy 3D rose wax seal with embossed mini heart
+  // Glossy 3D rose wax seal with embossed mini golden star
   const waxGeo = new THREE.CylinderGeometry(0.155, 0.168, 0.045, 24);
   waxGeo.rotateX(Math.PI * 0.5);
   geometries.push(waxGeo);
@@ -514,10 +498,10 @@ export function createSculptedFigures(): SculptedFiguresSystem {
   waxMesh.position.set(0, -0.03, 0.078);
   envPivot.add(waxMesh);
 
-  const waxHeart = new THREE.Mesh(heartGeo, envTrimMat);
-  waxHeart.position.set(0, -0.028, 0.105);
-  waxHeart.scale.set(0.6, 0.6, 0.32);
-  envPivot.add(waxHeart);
+  const waxStar = new THREE.Mesh(clayStarGeo, envTrimMat);
+  waxStar.position.set(0, -0.028, 0.105);
+  waxStar.scale.set(0.55, 0.55, 0.3);
+  envPivot.add(waxStar);
 
   const envHitGeo = new THREE.BoxGeometry(1.45, 1.05, 0.45);
   geometries.push(envHitGeo);
@@ -527,7 +511,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
   interactiveMeshes.push(envHit);
 
   // ============================================================================
-  // 4. GLOWING SMILING 3D CRESCENT MOON + PLUMP PASTEL CLAY STARS & HEARTS
+  // 4. GLOWING SMILING 3D CRESCENT MOON + PLUMP PASTEL CLAY STARS
   // ============================================================================
   const midnightGroup = new THREE.Group();
   group.add(midnightGroup);
@@ -614,7 +598,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
   moonPivot.add(moonHit);
   interactiveMeshes.push(moonHit);
 
-  // Plump Pastel Clay Stars & Hearts drifting around the midnight sky
+  // Plump Pastel Clay Stars drifting around the midnight sky
   const starGoldMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#FCE6AE'),
     emissive: new THREE.Color('#E8B860'),
@@ -633,37 +617,35 @@ export function createSculptedFigures(): SculptedFiguresSystem {
     transparent: true,
     opacity: 1,
   });
-  const midnightHeartMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#F5A2B6'),
-    emissive: new THREE.Color('#DF6E8A'),
-    emissiveIntensity: 0.36,
+  const starMintMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#CFE8C8'),
+    emissive: new THREE.Color('#86B67C'),
+    emissiveIntensity: 0.28,
     roughness: 0.26,
-    clearcoat: 0.72,
+    clearcoat: 0.7,
     transparent: true,
     opacity: 1,
   });
-  materials.push(starGoldMat, starLavMat, midnightHeartMat);
+  materials.push(starGoldMat, starLavMat, starMintMat);
 
   const midnightCharms: MidnightCharm[] = [];
-  const charmCoords: Array<{ x: number; y: number; z: number; isHeart: boolean; alt: boolean; scale: number }> = [
-    { x: -3.2, y: -16.2, z: -2.4, isHeart: false, alt: false, scale: 1.05 },
-    { x: 2.7, y: -16.6, z: -2.0, isHeart: true, alt: false, scale: 1.15 },
-    { x: 3.4, y: -18.0, z: -2.8, isHeart: false, alt: true, scale: 0.95 },
-    { x: -2.8, y: -19.1, z: -2.1, isHeart: true, alt: false, scale: 1.05 },
-    { x: 1.8, y: -19.7, z: -1.8, isHeart: false, alt: false, scale: 1.1 },
-    { x: -1.2, y: -15.6, z: -2.9, isHeart: false, alt: true, scale: 0.85 },
-    { x: 2.2, y: -15.4, z: -3.2, isHeart: true, alt: false, scale: 0.92 },
-    { x: -3.4, y: -17.9, z: -3.1, isHeart: false, alt: false, scale: 0.9 },
-    { x: 0.6, y: -20.5, z: -2.5, isHeart: true, alt: false, scale: 1.0 },
-    { x: -1.6, y: -20.3, z: -2.6, isHeart: false, alt: true, scale: 0.96 },
+  const charmCoords: Array<{ x: number; y: number; z: number; tone: 'gold' | 'lav' | 'mint'; scale: number }> = [
+    { x: -3.2, y: -16.2, z: -2.4, tone: 'gold', scale: 1.05 },
+    { x: 2.7, y: -16.6, z: -2.0, tone: 'mint', scale: 1.08 },
+    { x: 3.4, y: -18.0, z: -2.8, tone: 'lav', scale: 0.95 },
+    { x: -2.8, y: -19.1, z: -2.1, tone: 'gold', scale: 1.02 },
+    { x: 1.8, y: -19.7, z: -1.8, tone: 'gold', scale: 1.1 },
+    { x: -1.2, y: -15.6, z: -2.9, tone: 'lav', scale: 0.85 },
+    { x: 2.2, y: -15.4, z: -3.2, tone: 'mint', scale: 0.92 },
+    { x: -3.4, y: -17.9, z: -3.1, tone: 'gold', scale: 0.9 },
+    { x: 0.6, y: -20.5, z: -2.5, tone: 'mint', scale: 0.98 },
+    { x: -1.6, y: -20.3, z: -2.6, tone: 'lav', scale: 0.96 },
   ];
 
   for (let i = 0; i < charmCoords.length; i++) {
     const c = charmCoords[i];
-    const mesh = new THREE.Mesh(
-      c.isHeart ? heartGeo : clayStarGeo,
-      c.isHeart ? midnightHeartMat : c.alt ? starLavMat : starGoldMat
-    );
+    const mat = c.tone === 'mint' ? starMintMat : c.tone === 'lav' ? starLavMat : starGoldMat;
+    const mesh = new THREE.Mesh(clayStarGeo, mat);
     mesh.position.set(c.x, c.y, c.z);
     mesh.scale.setScalar(c.scale);
     midnightGroup.add(mesh);
@@ -678,12 +660,12 @@ export function createSculptedFigures(): SculptedFiguresSystem {
     });
   }
 
-  // --- Shared Tap Sparkle / Heart Burst System for All Figures ---
+  // --- Shared Tap Sparkle & Pastel Star Burst System for All Figures ---
   const burstMotes: BurstMote[] = [];
-  const burstHeartBaseMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#F598AC'),
-    emissive: new THREE.Color('#EB6E88'),
-    emissiveIntensity: 0.4,
+  const burstStarBaseMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#D9D0F5'),
+    emissive: new THREE.Color('#A798E0'),
+    emissiveIntensity: 0.36,
     roughness: 0.24,
     clearcoat: 0.7,
     transparent: true,
@@ -694,17 +676,17 @@ export function createSculptedFigures(): SculptedFiguresSystem {
     transparent: true,
     opacity: 1,
   });
-  materials.push(burstHeartBaseMat, burstGoldBaseMat);
+  materials.push(burstStarBaseMat, burstGoldBaseMat);
 
   function spawnTapBurst(worldOrigin: THREE.Vector3, count = 14): void {
     for (let i = 0; i < count; i++) {
-      const isHeart = i % 2 === 0;
-      const mat = isHeart ? burstHeartBaseMat.clone() : burstGoldBaseMat.clone();
-      const mesh = new THREE.Mesh(isHeart ? heartGeo : sparkleGeo, mat);
+      const isStar = i % 2 === 0;
+      const mat = isStar ? burstStarBaseMat.clone() : burstGoldBaseMat.clone();
+      const mesh = new THREE.Mesh(isStar ? clayStarGeo : sparkleGeo, mat);
       mesh.position.copy(worldOrigin);
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       const speed = 0.75 + Math.random() * 0.9;
-      const baseScale = isHeart ? 0.52 + Math.random() * 0.32 : 0.6 + Math.random() * 0.45;
+      const baseScale = isStar ? 0.56 + Math.random() * 0.3 : 0.6 + Math.random() * 0.45;
       mesh.scale.setScalar(baseScale);
       group.add(mesh);
 
@@ -846,7 +828,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
       envPivot.rotation.z = -0.09 + Math.cos(time * 0.85 * motion) * 0.05;
     }
 
-    // --- 4. Update Smiling 3D Crescent Moon + Plump Pastel Clay Stars & Hearts (0.68 - 1.00) ---
+    // --- 4. Update Smiling 3D Crescent Moon + Plump Pastel Clay Stars (0.68 - 1.00) ---
     const nightVis = THREE.MathUtils.smoothstep(scroll, 0.68, 0.78);
     midnightGroup.visible = nightVis > 0.005;
     if (midnightGroup.visible) {
@@ -866,7 +848,7 @@ export function createSculptedFigures(): SculptedFiguresSystem {
 
       starGoldMat.opacity = 0.94 * nightVis;
       starLavMat.opacity = 0.9 * nightVis;
-      midnightHeartMat.opacity = 0.92 * nightVis;
+      starMintMat.opacity = 0.92 * nightVis;
 
       const xNarrow = THREE.MathUtils.lerp(1.0, 0.48, mobileBlend);
       for (const ch of midnightCharms) {

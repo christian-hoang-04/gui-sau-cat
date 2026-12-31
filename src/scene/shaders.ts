@@ -94,12 +94,12 @@ export function createPainterlySkyDome(): {
       vec3 colGallery = mix(galBot, galTop, smoothstep(0.1, 0.9, h));
       colGallery = mix(colGallery, galMist, painterly * 0.36 * smoothstep(0.38, 0.56, uScroll));
 
-      // Palette 2: Brief gentle pastel-indigo rainy breath (#263248 -> #3A4660)
-      vec3 rainTop = vec3(0.155, 0.204, 0.294);     // #263248
-      vec3 rainBot = vec3(0.235, 0.282, 0.388);     // #3A4660
-      vec3 rainCloud = vec3(0.345, 0.392, 0.515);   // soft periwinkle cloud mist
+      // Palette 2: Gentle warm twilight lavender-breeze transition (soft, uplifting, zero gloom!)
+      vec3 rainTop = vec3(0.245, 0.242, 0.378);     // soft dusk lavender-indigo
+      vec3 rainBot = vec3(0.365, 0.328, 0.458);     // warm wisteria twilight mist
+      vec3 rainCloud = vec3(0.515, 0.458, 0.565);   // gentle rosy-lavender cloud glow
       vec3 colRain = mix(rainBot, rainTop, smoothstep(0.15, 0.92, h));
-      colRain = mix(colRain, rainCloud, painterly * 0.30);
+      colRain = mix(colRain, rainCloud, painterly * 0.34);
 
       // Palette 3: Warm candlelit velvet-indigo midnight sky (#14192C -> #1E1D34)
       vec3 nightTop = vec3(0.078, 0.098, 0.173);    // #14192C

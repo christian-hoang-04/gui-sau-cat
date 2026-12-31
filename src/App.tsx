@@ -14,7 +14,7 @@ import { TopBar } from './components/TopBar';
 import { SweetHero } from './components/SweetHero';
 import { GalleryOverlay } from './components/GalleryOverlay';
 import { CaterpillarStage } from './components/CaterpillarStage';
-import { GentleApologyCard } from './components/GentleApologyCard';
+import { FriendlyBreakCard } from './components/FriendlyBreakCard';
 import { ActLetterEnvelope } from './components/ActLetterEnvelope';
 import { ActFinale } from './components/ActFinale';
 import { LightboxModal } from './components/LightboxModal';
@@ -413,9 +413,11 @@ export default function App() {
           notes={storyData.caterpillar.notes}
         />
 
-        <GentleApologyCard
-          exchange={storyData.smileBack.exchange}
-          line={storyData.smileBack.line}
+        <FriendlyBreakCard
+          quote={storyData.friendlyBreak.quote}
+          line={storyData.friendlyBreak.line}
+          cinemaButton={storyData.friendlyBreak.cinemaButton}
+          onOpenCinema={() => setCinemaOpen(true)}
         />
 
         <ActLetterEnvelope

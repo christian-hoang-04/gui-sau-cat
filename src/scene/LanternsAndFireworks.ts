@@ -7,13 +7,13 @@ import {
   createWishLabelTexture,
 } from './shaders';
 
-type ConcreteShellShape = 'heart' | 'willow' | 'doublePop' | 'ring' | 'chrysanthemum';
+type ConcreteShellShape = 'flower' | 'willow' | 'doublePop' | 'ring' | 'chrysanthemum';
 
 const AUTO_SHELL_CYCLE: ReadonlyArray<ConcreteShellShape> = [
-  'heart',
+  'flower',
   'willow',
-  'doublePop',
   'ring',
+  'doublePop',
   'chrysanthemum',
 ];
 
@@ -120,7 +120,7 @@ export interface LanternsAndFireworksSystem {
  * Midnight Velvet-Indigo Chapter (0.65 - 1.00):
  * - Real 3D Glowing Floating Paper Sky Lanterns + Hero Wish Lanterns with hanging Vietnamese paper tags
  * - Show-stopping 4,200-spark 3D Volumetric Pyrotechnics with luminous streaking LineSegments trails,
- *   5 distinct 3D shell shapes (heart, willow, doublePop, ring, chrysanthemum), dynamic sky-flash PointLight,
+ *   5 distinct 3D shell shapes (flower, willow, doublePop, ring, chrysanthemum), dynamic sky-flash PointLight,
  *   expanding shockwave halos, tap-anywhere sky fireworks, and a choreographed ~9-second Grand Finale Show.
  */
 export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
@@ -657,57 +657,63 @@ export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
     const speedMult = (reducedMotion ? 0.34 : 1.0) * scaleBoost;
     const lifeMult = reducedMotion ? 1.35 : 1.0;
 
-    if (shape === 'heart') {
-      // Parametric 3D Heart Shell oriented toward camera with lush double blush + champagne outline
-      const yaw = (Math.random() - 0.5) * 0.42;
+    if (shape === 'flower') {
+      // Joyful 3D 5-petal golden-champagne & soft-blush blooming star-flower starburst
+      const yaw = (Math.random() - 0.5) * 0.48;
       const cosY = Math.cos(yaw);
       const sinY = Math.sin(yaw);
 
-      const spawnHeartLayer = (
+      const spawnFlowerLayer = (
         count: number,
         layerScale: number,
-        col: THREE.Color,
+        colPrimary: THREE.Color,
+        colSecondary: THREE.Color,
         sizeBase: number,
-        zSpread: number
+        petalDepth: number
       ): void => {
         for (let i = 0; i < count; i++) {
           const t = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.04;
-          const sinT = Math.sin(t);
-          const hx = (16 * sinT * sinT * sinT) / 16.0;
-          const hy =
-            (13 * Math.cos(t) -
-              5 * Math.cos(2 * t) -
-              2 * Math.cos(3 * t) -
-              Math.cos(4 * t)) /
-            16.0;
-          const hz = (Math.random() - 0.5) * zSpread;
+          // 5-petal blooming star-flower rose curve
+          const petalWave = 0.58 + 0.42 * Math.cos(5.0 * t);
+          const fx = Math.cos(t) * petalWave;
+          const fy = Math.sin(t) * petalWave;
+          const fz = (Math.sin(5.0 * t) * 0.14 + (Math.random() - 0.5) * 0.18) * petalDepth;
 
-          // Rotate slightly in 3D Y so the heart carries unmistakable depth
-          const rx = hx * cosY + hz * sinY;
-          const rz = -hx * sinY + hz * cosY;
+          const rx = fx * cosY + fz * sinY;
+          const rz = -fx * sinY + fz * cosY;
 
           const s = allocateSpark();
-          const speed = (2.55 + Math.random() * 0.28) * layerScale * speedMult;
+          const speed = (2.6 + Math.random() * 0.34) * layerScale * speedMult;
           s.active = true;
           s.pos.copy(center);
           s.prevPos.copy(center);
-          s.vel.set(rx * speed, hy * speed, rz * speed);
-          s.color.copy(col);
+          s.vel.set(rx * speed, fy * speed, rz * speed);
+          s.color.copy(petalWave > 0.78 ? colPrimary : colSecondary);
           s.age = 0;
-          s.maxAge = (1.65 + Math.random() * 0.5) * lifeMult;
+          s.maxAge = (1.65 + Math.random() * 0.48) * lifeMult;
           s.size = sizeBase + Math.random() * 10;
-          s.drag = 2.15 + Math.random() * 0.25;
-          s.gravity = reducedMotion ? 0.14 : 0.42;
-          s.trailLength = 0.075;
+          s.drag = 2.0 + Math.random() * 0.25;
+          s.gravity = reducedMotion ? 0.14 : 0.45;
+          s.trailLength = 0.088;
           s.twinklePhase = Math.random() * Math.PI * 2;
         }
       };
 
-      spawnHeartLayer(115, 1.0, colBlush, 24, 0.22);
-      spawnHeartLayer(68, 0.68, colChampagne, 20, 0.16);
-      emitSphereSparks(center, 26, colIvory, colChampagne, 0.42 * speedMult, 0.9 * lifeMult, 2.0, 0.4, 0.05);
+      spawnFlowerLayer(125, 1.04, colChampagne, colBlush, 25, 1.0);
+      spawnFlowerLayer(72, 0.66, colIvory, colGoldWillow, 20, 0.65);
+      emitSphereSparks(
+        center,
+        30,
+        colIvory,
+        colChampagne,
+        0.46 * speedMult,
+        0.92 * lifeMult,
+        1.95,
+        0.42,
+        0.055
+      );
       spawnCoreFlashSpark(center, 72, 0.34);
-      triggerSkyFlashAndHalo(center, colBlush, 4.1, 5.6 * scaleBoost, reducedMotion);
+      triggerSkyFlashAndHalo(center, colChampagne, 4.1, 5.6 * scaleBoost, reducedMotion);
       return;
     }
 
@@ -920,7 +926,7 @@ export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
           color: primary,
           secondaryColor: secondary,
           shape,
-          scaleBoost: shape === 'heart' ? 1.15 : 1.0,
+          scaleBoost: shape === 'flower' ? 1.16 : 1.0,
         });
       }
     }
@@ -983,8 +989,8 @@ export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
     launchAt(1.6, -1.65, 1.15, 6.5, 'ring', colRoseGold, colIvory, 1.08);
     launchAt(1.9, 1.75, 0.95, 6.1, 'chrysanthemum', colChampagne, colBlush, 1.05);
 
-    // Wave 3 (3.4s): Giant Center 3D Heart Shell flanked by golden sparkles
-    launchAt(3.4, 0.0, 1.1, 5.8, 'heart', colBlush, colChampagne, 1.32);
+    // Wave 3 (3.4s): Giant Center 3D 5-Petal Star-Flower Shell flanked by golden rings
+    launchAt(3.4, 0.0, 1.1, 5.8, 'flower', colChampagne, colBlush, 1.32);
     launchAt(3.75, -2.45, 0.55, 6.8, 'ring', colChampagne, colIvory, 0.88);
     launchAt(3.85, 2.45, 0.55, 6.8, 'ring', colChampagne, colIvory, 0.88);
 
@@ -993,11 +999,11 @@ export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
     launchAt(5.55, 0.05, 1.65, 6.0, 'willow', colChampagne, colIvory, 1.16);
     launchAt(5.8, 2.05, 1.35, 6.3, 'willow', colGoldWillow, colChampagne, 1.08);
 
-    // Wave 5 (7.2s): Crackling Double-Pop `đốt pháo` crescendo salvo!
+    // Wave 5 (7.2s): Crackling Double-Pop `đốt pháo` crescendo salvo + grand flower burst!
     launchAt(7.2, -1.9, 0.9, 6.2, 'doublePop', colBlush, colChampagne, 1.08);
     launchAt(7.55, 1.9, 1.0, 6.2, 'doublePop', colChampagne, colIvory, 1.08);
     launchAt(7.9, -0.75, 1.35, 5.9, 'doublePop', colRoseGold, colIvory, 1.12);
-    launchAt(8.2, 0.85, 1.25, 5.9, 'heart', colBlush, colChampagne, 1.18);
+    launchAt(8.2, 0.85, 1.25, 5.9, 'flower', colChampagne, colBlush, 1.22);
   }
 
   function setSkyTapStyle(style: FireworkStyle): void {
@@ -1031,7 +1037,7 @@ export function createLanternsAndFireworks(): LanternsAndFireworksSystem {
       shape,
       primary,
       secondary,
-      shape === 'heart' ? 1.12 : 1.0,
+      shape === 'flower' ? 1.14 : 1.0,
       reducedMotion
     );
   }

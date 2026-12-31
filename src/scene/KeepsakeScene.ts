@@ -35,15 +35,15 @@ const NOOP_CONTROLLER: KeepsakeSceneController = {
 
 // Scroll progress -> camera Y keyframes aligned with sunlit opening, dynamic N-photo 3D arc,
 // smiling caterpillar + strawberry matcha cup, brief gentle rainy breath, blush wax-seal letter,
-// and festive candlelit midnight sky (crescent moon, pastel clay stars/hearts, lanterns & fireworks).
+// and festive candlelit midnight sky (crescent moon, pastel clay stars, lanterns & fireworks).
 const CAMERA_Y_KNOTS: ReadonlyArray<readonly [number, number]> = [
   [0.0, 12.1],   // Opening: sunlit cream-peach sky + smiling 3D golden sun
   [0.14, 8.45],  // Start of dynamic curved 3D photo gallery arc
   [0.50, -1.65], // End of dynamic curved 3D photo gallery arc
   [0.57, -5.25], // Expressive smiling 3D `sâu cát` caterpillar + 3D strawberry matcha cup
-  [0.65, -9.25], // Brief, gentle pastel-indigo rainy breath
+  [0.65, -9.25], // Gentle warm twilight lavender-breeze transition
   [0.76, -13.2], // Floating blush keepsake envelope / 3D rose wax seal
-  [0.88, -17.3], // Festive midnight sky: smiling crescent moon, pastel stars/hearts & lanterns
+  [0.88, -17.3], // Festive midnight sky: smiling crescent moon, pastel stars & lanterns
   [1.0, -19.8],  // Midnight finale & 3D volumetric fireworks
 ];
 
@@ -332,15 +332,15 @@ export function mountKeepsakeScene(
 
   // --- Lighting Color Interpolation Scratch Colors ---
   const colDaySky = new THREE.Color('#FFF8EE');
-  const colRainSky = new THREE.Color('#9AAED1');
+  const colRainSky = new THREE.Color('#B8A8D6');
   const colNightSky = new THREE.Color('#667298');
 
   const colDayGround = new THREE.Color('#DFCBB8');
-  const colRainGround = new THREE.Color('#343F5A');
+  const colRainGround = new THREE.Color('#4B3F66');
   const colNightGround = new THREE.Color('#322434');
 
   const colKeyDay = new THREE.Color('#FFF3E0');
-  const colKeyRain = new THREE.Color('#C4D3EE');
+  const colKeyRain = new THREE.Color('#EADDF6');
   const colKeyNight = new THREE.Color('#FFD29C');
 
   const scratchSky = new THREE.Color();

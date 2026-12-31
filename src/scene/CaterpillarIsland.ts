@@ -161,10 +161,10 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
     emissive: new THREE.Color('#E2B548'),
     emissiveIntensity: 0.22,
   });
-  const heartMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#F595A9'),
-    emissive: new THREE.Color('#EA6B86'),
-    emissiveIntensity: 0.38,
+  const pastelStarBurstMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#CBE2BA'),
+    emissive: new THREE.Color('#8FB878'),
+    emissiveIntensity: 0.32,
     roughness: 0.24,
     clearcoat: 0.72,
     transparent: true,
@@ -194,7 +194,7 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
     strawberryRedMat,
     strawberryLeafMat,
     strawberrySeedMat,
-    heartMat,
+    pastelStarBurstMat,
     sparkleMat
   );
 
@@ -461,23 +461,27 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
   const stemGeo = new THREE.TubeGeometry(stemCurve, 8, 0.016, 6, false);
   geometries.push(berryBodyGeo, seedGeo, stemGeo);
 
-  const heartShape = new THREE.Shape();
-  heartShape.moveTo(0, -0.09);
-  heartShape.bezierCurveTo(0.09, -0.01, 0.13, 0.07, 0.065, 0.11);
-  heartShape.bezierCurveTo(0.025, 0.13, 0.0, 0.09, 0, 0.065);
-  heartShape.bezierCurveTo(0, 0.09, -0.025, 0.13, -0.065, 0.11);
-  heartShape.bezierCurveTo(-0.13, 0.07, -0.09, -0.01, 0, -0.09);
-  const heartGeo = new THREE.ExtrudeGeometry(heartShape, {
-    depth: 0.04,
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 0.115 : 0.055;
+    const ang = (i / 10) * Math.PI * 2 - Math.PI * 0.5;
+    const x = Math.cos(ang) * r;
+    const y = Math.sin(ang) * r;
+    if (i === 0) starShape.moveTo(x, y);
+    else starShape.lineTo(x, y);
+  }
+  starShape.closePath();
+  const clayStarGeo = new THREE.ExtrudeGeometry(starShape, {
+    depth: 0.036,
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
     bevelSize: 0.015,
     bevelThickness: 0.015,
   });
-  heartGeo.center();
+  clayStarGeo.center();
   const sparkleGeo = new THREE.OctahedronGeometry(0.065, 0);
-  geometries.push(heartGeo, sparkleGeo);
+  geometries.push(clayStarGeo, sparkleGeo);
 
   function buildStrawberryMesh(): THREE.Group {
     const berryGroup = new THREE.Group();
@@ -524,11 +528,18 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
   let currentScale = 1.0;
   let layoutOffsetX = 0;
 
-  function spawnCelebrationBurst(origin: THREE.Vector3, count = 22): void {
+  function spawnCelebrationBurst(origin: THREE.Vector3, count = 20): void {
     for (let i = 0; i < count; i++) {
-      const isHeart = i % 3 !== 2; // Extra blush hearts!
-      const mat = isHeart ? heartMat.clone() : sparkleMat.clone();
-      const mesh = new THREE.Mesh(isHeart ? heartGeo : sparkleGeo, mat);
+      const mod = i % 5;
+      const isMiniBerry = mod === 0;
+      const isStar = mod === 1 || mod === 3;
+      const mat = isStar ? pastelStarBurstMat.clone() : sparkleMat.clone();
+      const mesh: THREE.Mesh = isMiniBerry
+        ? new THREE.Mesh(berryBodyGeo, strawberryRedMat.clone())
+        : new THREE.Mesh(isStar ? clayStarGeo : sparkleGeo, mat);
+      if (isMiniBerry) {
+        (mesh.material as THREE.MeshPhysicalMaterial).transparent = true;
+      }
       mesh.position.copy(origin).add(
         new THREE.Vector3(
           (Math.random() - 0.5) * 0.6,
@@ -548,7 +559,11 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
         (Math.random() - 0.5) * 5.2,
         (Math.random() - 0.5) * 4.2
       );
-      const baseScale = isHeart ? 0.68 + Math.random() * 0.46 : 0.5 + Math.random() * 0.52;
+      const baseScale = isMiniBerry
+        ? 0.24 + Math.random() * 0.1
+        : isStar
+          ? 0.72 + Math.random() * 0.42
+          : 0.54 + Math.random() * 0.48;
       mesh.scale.setScalar(baseScale);
       islandPivot.add(mesh);
 
@@ -725,7 +740,7 @@ export function createCaterpillarIsland(): CaterpillarIslandSystem {
       }
     }
 
-    // Animate 3D blush hearts & champagne sparkles
+    // Animate 3D pastel stars, mini strawberries & champagne sparkles
     for (let i = celebrationParticles.length - 1; i >= 0; i--) {
       const cp = celebrationParticles[i];
       cp.life += dt;

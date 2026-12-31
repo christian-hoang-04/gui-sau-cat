@@ -33,8 +33,8 @@ export interface AtmosphereSystem {
 
 /**
  * Atmospheric 3D particle & sculptural elements:
- * 1. Opening & Gallery (0.00 - 0.55): Soft floating golden dust motes & pastel rose petals in 3D
- * 2. Dreamy Rainy Window (0.60 - 0.80): Delicate glowing 3D diagonal bokeh rain streaks & mist orbs
+ * 1. Opening & Gallery (0.00 - 0.64): Soft floating golden dust motes & pastel rose petals in 3D
+ * 2. Gentle Twilight Lavender-Breeze (0.57 - 0.74): Soft drifting golden/lavender bokeh dust (zero gloomy rainstorm!)
  */
 export function createAtmosphere(): AtmosphereSystem {
   const group = new THREE.Group();
@@ -201,49 +201,48 @@ export function createAtmosphere(): AtmosphereSystem {
   }
   group.add(petalInstanced);
 
-  // --- 3. Dreamy Pastel-Indigo Diagonal Bokeh Rain Streaks (0.60 - 0.80, Y = -14.5 .. -6.8) ---
+  // --- 3. Gentle Twilight Lavender-Breeze Drifting Golden/Lavender Bokeh Dust ---
   const rainGroup = new THREE.Group();
   group.add(rainGroup);
 
-  const rainStreakGeo = new THREE.PlaneGeometry(0.022, 1.0);
+  const rainStreakGeo = new THREE.PlaneGeometry(0.06, 0.06);
   geometries.push(rainStreakGeo);
 
   const rainStreakMat = new THREE.MeshBasicMaterial({
     map: glowTex,
     color: new THREE.Color('#FFFFFF'),
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.52,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
   materials.push(rainStreakMat);
 
-  const rainCount = 135;
+  const rainCount = 92;
   const rainInstanced = new THREE.InstancedMesh(rainStreakGeo, rainStreakMat, rainCount);
   rainInstanced.frustumCulled = false;
 
   const rainColors = [
-    new THREE.Color('#B9CBEB'), // luminous pastel periwinkle
-    new THREE.Color('#D3D8F2'), // misty moonlight silver
-    new THREE.Color('#C4BFE4'), // dreamy lavender mist
-    new THREE.Color('#F2D5AE'), // soft distant warm amber window reflection
+    new THREE.Color('#F5DCA4'), // warm golden dust
+    new THREE.Color('#E0D4F5'), // soft lavender breeze
+    new THREE.Color('#FCEAD0'), // champagne glow
+    new THREE.Color('#F3CEDD'), // gentle blush sparkle
   ];
 
   const rainStates: RainStreakState[] = [];
   const rainMinY = -12.8;
   const rainMaxY = -5.8;
   const rainSpanY = rainMaxY - rainMinY;
-  const rainTilt = -0.23; // ~ -13 degrees romantic diagonal rain
 
   for (let i = 0; i < rainCount; i++) {
     rainInstanced.setColorAt(i, rainColors[i % rainColors.length]);
     rainStates.push({
-      x: (Math.random() - 0.5) * 14.0,
+      x: (Math.random() - 0.5) * 13.5,
       y: rainMinY + Math.random() * rainSpanY,
-      z: -7.5 + Math.random() * 9.5,
-      speed: 2.8 + Math.random() * 3.4,
-      length: 0.45 + Math.random() * 0.95,
+      z: -7.0 + Math.random() * 9.0,
+      speed: 0.42 + Math.random() * 0.45,
+      length: 0.85 + Math.random() * 1.35,
       phase: Math.random() * Math.PI * 2,
     });
   }
@@ -252,18 +251,18 @@ export function createAtmosphere(): AtmosphereSystem {
   }
   rainGroup.add(rainInstanced);
 
-  // Soft out-of-focus window bokeh orbs suspended in the rainy chapter
-  const bokehCount = 44;
+  // Soft golden & lavender bokeh orbs suspended in the gentle twilight breeze
+  const bokehCount = 46;
   const bokehPositions = new Float32Array(bokehCount * 3);
   const bokehSizes = new Float32Array(bokehCount);
   const bokehPhases = new Float32Array(bokehCount);
   const bokehColors = new Float32Array(bokehCount * 3);
 
   const bokehPalette = [
-    new THREE.Color('#9FB4DC'),
-    new THREE.Color('#C5BCE6'),
-    new THREE.Color('#F4D4A7'), // warm distant candle/streetlamp bokeh
-    new THREE.Color('#E8B7C5'), // subtle blush reflection
+    new THREE.Color('#DFD2F6'), // soft lavender mist
+    new THREE.Color('#F6DFB0'), // warm golden twilight glow
+    new THREE.Color('#F3CFE0'), // pastel blush reflection
+    new THREE.Color('#FFF3D8'), // champagne light
   ];
 
   for (let i = 0; i < bokehCount; i++) {
@@ -380,36 +379,33 @@ export function createAtmosphere(): AtmosphereSystem {
       petalInstanced.instanceMatrix.needsUpdate = true;
     }
 
-    // 3. Brief gentle pastel-indigo rainy breath (~0.58 - 0.72)
+    // 3. Gentle twilight lavender-breeze golden/lavender bokeh dust (0.57 -> 0.74)
     const rainIn = THREE.MathUtils.smoothstep(scroll, 0.57, 0.63);
     const rainOut = 1.0 - THREE.MathUtils.smoothstep(scroll, 0.67, 0.74);
     const rainVis = rainIn * rainOut;
 
     rainGroup.visible = rainVis > 0.005;
     if (rainGroup.visible) {
-      rainStreakMat.opacity = 0.56 * rainVis;
+      rainStreakMat.opacity = 0.62 * rainVis;
       bokehUniforms.uTime.value = time;
-      bokehUniforms.uOpacity.value = rainVis * 0.68;
+      bokehUniforms.uOpacity.value = rainVis * 0.74;
       bokehUniforms.uReducedMotion.value = reducedMotion ? 1 : 0;
-
-      const sinTilt = Math.sin(rainTilt);
-      const cosTilt = Math.cos(rainTilt);
 
       for (let i = 0; i < rainCount; i++) {
         const r = rainStates[i];
-        const step = r.speed * dt * (reducedMotion ? 0.16 : 1.0);
-        r.y -= step * cosTilt;
-        r.x += step * sinTilt;
+        const drift = r.speed * dt * (reducedMotion ? 0.16 : 1.0);
+        r.y += Math.sin(time * 0.55 + r.phase) * drift * 0.5;
+        r.x += drift * 0.65;
 
-        if (r.y < rainMinY) {
-          r.y = rainMaxY;
-          r.x = (Math.random() - 0.5) * 14.0;
+        if (r.x > 7.2) {
+          r.x = -7.2;
+          r.y = rainMinY + Math.random() * rainSpanY;
         }
 
-        const shimmer = 0.75 + 0.25 * Math.sin(time * 2.5 + r.phase);
+        const shimmer = 0.72 + 0.28 * Math.sin(time * 2.1 + r.phase);
         dummy.position.set(r.x, r.y, r.z);
-        dummy.rotation.set(0, 0, rainTilt);
-        dummy.scale.set(1.0 + shimmer * 0.35, r.length, 1.0);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(r.length * (0.85 + shimmer * 0.4));
         dummy.updateMatrix();
         rainInstanced.setMatrixAt(i, dummy.matrix);
       }

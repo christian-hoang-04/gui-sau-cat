@@ -12,7 +12,7 @@ export interface GalleryPhoto {
   src: string;
   aspect: number;
   objectPosition: string;
-  /** Short 4-8 word admiring line (NO dates, stats, or tags) */
+  /** Short 4-8 word warm admiring line (NO dates, stats, or tags) */
   caption: string;
   alt: string;
   /** Crisp cap inside Lightbox for 238×237 grid crops */
@@ -23,13 +23,6 @@ export interface GratitudeNote {
   id: string;
   label: string;
   text: string;
-}
-
-export interface ChatLine {
-  sender: 'tam' | 'anh';
-  label: string;
-  text: string;
-  emoji?: string;
 }
 
 export interface LanternWish {
@@ -79,9 +72,10 @@ export interface StoryData {
     feedLines: string[];
     notes: GratitudeNote[];
   };
-  smileBack: {
-    exchange: ChatLine[];
+  friendlyBreak: {
+    quote: string;
     line: string;
+    cinemaButton: string;
   };
   letter: {
     envelopeRecipient: string;
@@ -104,7 +98,7 @@ export interface StoryData {
     countdownTargetISO: string;
     grandShowButton: string;
     grandShowReplayButton: string;
-    fireworkStyles: { id: 'auto' | 'heart' | 'willow' | 'ring' | 'doublePop'; label: string }[];
+    fireworkStyles: { id: 'auto' | 'flower' | 'willow' | 'ring' | 'doublePop'; label: string }[];
     skyFireworkHint: string;
     wishHeading: string;
     wishPlaceholder: string;
@@ -117,9 +111,9 @@ export interface StoryData {
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * Heart-first, slop-off keepsake copy in Christian's real lowercase voice.
- * - ZERO stats, counts, dates, timestamps, or chat-analysis metadata.
- * - Pure thank you words, what he learned from her, and her smiling moments.
+ * Warm, breezy, respectful friend-safe copy for Lưu Trí Tâm (`sâu cát`).
+ * - ONLY the 5 safe photos (`hero.jpg`, `champagne-satin.jpg`, `smile-01..03.jpg`).
+ * - Zero stats, zero timestamps, zero fight replays, zero heavy romantic clichés.
  */
 export const storyData: StoryData = {
   brandLabel: 'gửi sâu cát',
@@ -130,7 +124,7 @@ export const storyData: StoryData = {
   },
   hero: {
     title: 'gửi sâu cát,',
-    subtitle: 'cảm ơn em vì đã xuất hiện ở cuối năm 2026 của anh nha 🥺',
+    subtitle: 'cuối năm rùi, làm góc nhỏ này chúc Tâm năm mới vui vẻ nha 🥺',
     cinemaCta: 'xem cuốn phim nhỏ 🎬',
     scrollAriaLabel: 'kéo xuống xem tiếp',
   },
@@ -141,7 +135,7 @@ export const storyData: StoryData = {
         src: `${BASE}images/hero.jpg`,
         aspect: 1.499,
         objectPosition: '55% 25%',
-        caption: 'ly matcha dâu với ánh mắt dịu nhất năm',
+        caption: 'ly matcha dâu nhìn dịu mắt ghê',
         alt: 'sâu cát cầm điện thoại bên ly matcha dâu',
       },
       {
@@ -149,16 +143,8 @@ export const storyData: StoryData = {
         src: `${BASE}images/champagne-satin.jpg`,
         aspect: 0.764,
         objectPosition: '50% 18%',
-        caption: 'bánh xinh mà người còn xinh hơn nữa mò',
+        caption: 'tấm này nhìn xinh quá chừng á',
         alt: 'chân dung áo satin màu champagne cạnh chiếc bánh kem nhỏ hình hoa hồng',
-      },
-      {
-        id: 'sunset-silhouette',
-        src: `${BASE}images/sunset-silhouette.jpg`,
-        aspect: 1.098,
-        objectPosition: '65% 20%',
-        caption: 'hoàng hôn đẹp mà nhìn em còn dịu hơn',
-        alt: 'bóng dáng đứng trước hoàng hôn vàng ngoài biển',
       },
       {
         id: 'smile-strawberry',
@@ -206,7 +192,7 @@ export const storyData: StoryData = {
         kind: 'single',
         src: `${BASE}images/hero.jpg`,
         alt: 'sâu cát cầm điện thoại bên ly matcha dâu',
-        caption: 'cảm ơn em vì đã xuất hiện ở cuối năm của anh nha 🥺',
+        caption: 'cuối năm rùi, chúc sâu cát luôn vui vẻ nha 🥺',
       },
       {
         id: 'cine-03-satin',
@@ -225,7 +211,7 @@ export const storyData: StoryData = {
         srcB: `${BASE}images/smile-02.jpg`,
         altB: 'bàn tay với bộ móng đầu vàng nhỏ xinh',
         compact: true,
-        caption: 'mấy khoảnh khắc nhỏ xíu mà làm anh cười hoài á 🍓',
+        caption: 'mấy tấm hình nhỏ xíu mà nhìn cười hoài á 🍓',
       },
       {
         id: 'cine-05-cat',
@@ -234,18 +220,10 @@ export const storyData: StoryData = {
         src: `${BASE}images/smile-03.jpg`,
         alt: 'chú mèo mắt tròn ôm củ khoai lang nướng',
         compact: true,
-        caption: 'từ em anh học cách dịu dàng hơn — em đáng yêu thương lắm á',
+        caption: 'chúc Tâm qua 2027 luôn khoẻ, ngủ ngon và cười thật tươi nha ✨',
       },
       {
-        id: 'cine-06-sunset',
-        durationMs: 6500,
-        kind: 'single',
-        src: `${BASE}images/sunset-silhouette.jpg`,
-        alt: 'bóng dáng đứng trước hoàng hôn vàng ngoài biển',
-        caption: 'chúc sâu cát sang 2027 lúc nào cũng bình yên, ngủ ngon và cười thiệt nhiều nha',
-      },
-      {
-        id: 'cine-07-finale',
+        id: 'cine-06-finale',
         durationMs: 0,
         kind: 'finale',
         caption: 'hết phim rùi… giờ ra coi pháo hoa chung nha ✨',
@@ -253,61 +231,57 @@ export const storyData: StoryData = {
     ],
   },
   caterpillar: {
-    title: 'sâu cát của anh',
+    title: 'góc nhỏ của sâu cát',
     feedButton: 'cho sâu cát ăn dâu 🍓',
     feedLines: [
       'măm măm ngon quá 🥺',
-      'cười lên cái coi nè',
-      'bạn xịn của anh á',
-      'đáng yêu thương nhất lun',
-      'ngủ sớm hơn xíu nha',
-      'thương sâu cát nhìuuu',
+      'ăn dâu xong hết mệc rùi nè',
+      '“Game là dễ”',
+      'k nhận gì chỉ nhận bạn xịn',
+      'cười lên cái coi nè ✨',
+      'năm mới ngủ sớm hơn xíu nha',
     ],
     notes: [
       {
         id: 'thank-you',
-        label: 'cảm ơn em',
-        text: 'cảm ơn em vì mấy đêm khuya chịu nghe anh kể chuyện, làm cuối năm của anh tự nhiên ấm hơn hẳn á.',
+        label: 'cảm ơn sâu cát',
+        text: 'cảm ơn vì mấy buổi tối nói chuyện siêu vui, làm mấy ngày cuối năm tự nhiên đỡ chán hẳn á.',
       },
       {
-        id: 'what-i-learned',
-        label: 'điều anh học được',
-        text: 'từ em anh học cách nói chuyện nhẹ nhàng hơn, tử tế hơn — thương thật lòng chứ hong có nói lời ong bướm âu.',
+        id: 'new-year-wish',
+        label: 'chúc cho năm mới',
+        text: 'chúc Tâm qua 2027 lúc nào cũng khoẻ, ăn ngon, ngủ sớm hơn xíu và bớt mệc nha.',
       },
       {
-        id: 'always-remember',
-        label: 'và điều anh nhớ hoài',
-        text: 'em đáng yêu thương lắm, đừng bao giờ thấy mình đáng thương nha sâu cát 🥺',
+        id: 'always-cheerful',
+        label: 'lúc nào cũng vui vẻ',
+        text: 'bữa nào hơi mệt cứ nghỉ ngơi thoải mái nha, lúc nào cũng có bạn xịn nghe kể chuyện nè ✨',
       },
     ],
   },
-  smileBack: {
-    exchange: [
-      { sender: 'tam', label: 'sâu cát', text: 'Nope đổi lại' },
-      { sender: 'anh', label: 'anh', text: 'đáng yêu thương ấy', emoji: '🥺' },
-      { sender: 'tam', label: 'sâu cát', text: 'Biến nhẹ nhàng quá' },
-      { sender: 'anh', label: 'anh', text: 'đúm dị' },
-    ],
-    line: 'nhớ hoài lúc em dịu lại ở đoạn này — từ giờ anh chỉ muốn làm em cười thui à.',
+  friendlyBreak: {
+    quote: '“Game là dễ · k nhận gì chỉ nhận bạn xịn”',
+    line: 'chúc sâu cát năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
+    cinemaButton: 'xem cuốn phim nhỏ 🎬',
   },
   letter: {
     envelopeRecipient: 'gửi Tâm',
     sealHint: 'chạm nhẹ để mở nha',
     salutation: 'gửi sâu cát,',
     sentences: [
-      'cảm ơn em vì đã xuất hiện nhẹ nhàng và làm những ngày cuối năm của anh trở nên ấm áp hơn nhiều lắm á.',
-      'anh học được cách lắng nghe chậm hơn, nói năng tử tế hơn, và biết trân trọng sự dịu dàng của em hơn từng chút một.',
-      'mong năm mới em lúc nào cũng khỏe, ngủ ngon hơn, cười thật tươi và nhớ mình luôn đáng được yêu thương nha.',
+      'năm 2026 sắp hết rùi, làm góc nhỏ này gửi chúc mừng năm mới sâu cát nè.',
+      'cảm ơn vì mấy ngày cuối năm đã nói chuyện vui vẻ, gửi bao nhiêu tấm hình dễ thương làm mấy ngày bình thường tự nhiên vui hơn hẳn á.',
+      'chúc Tâm sang 2027 thật nhiều sức khoẻ, ngủ ngon hơn, ăn thật nhiều món ngon và ngày nào cũng cười thật tươi nha ✨',
     ],
-    signature: 'thương em nhiều',
+    signature: 'một bạn xịn ✨',
     psTrigger: 'mở dòng nhỏ xíu này nè',
-    psText: 'bữa nào rảnh đi uống matcha dâu chung nha, năm mới bình an nghen Tâm 🥺',
+    psText: 'bữa nào rảnh đi uống matcha dâu nữa nha, nhớ ăn uống đầy đủ đó 🍓',
   },
   figureWhispers: {
     sunCharm: 'cười xinh như nắng nè ☀️',
-    matchaCup: 'bữa nào uống matcha dâu chung nha 🍓',
+    matchaCup: 'bữa nào uống matcha dâu nha 🍓',
     moonCharm: 'tối nay ngủ ngon nha sâu cát 🌙',
-    envelopeCharm: 'mở thư coi nè 💌',
+    envelopeCharm: 'mở thư chúc năm mới nè 💌',
   },
   finale: {
     titleBefore: 'sắp qua 2027 rùi nè',
@@ -317,7 +291,7 @@ export const storyData: StoryData = {
     grandShowReplayButton: 'bắn lại màn lớn nữa nè 🎇',
     fireworkStyles: [
       { id: 'auto', label: 'tất cả ✨' },
-      { id: 'heart', label: 'trái tim ❤️' },
+      { id: 'flower', label: 'hoa sao 🌸' },
       { id: 'willow', label: 'mưa vàng 🌾' },
       { id: 'ring', label: 'vòng sao 🪐' },
       { id: 'doublePop', label: 'đốt pháo 🎆' },
@@ -329,20 +303,20 @@ export const storyData: StoryData = {
     seededWishes: [
       {
         id: 'seed-1',
-        text: 'sâu cát luôn ngủ ngon và cười thiệt tươi',
+        text: 'năm 2027 sâu cát ngủ ngon hơn và cười thiệt tươi',
         createdAt: '2026-12-31',
       },
       {
         id: 'seed-2',
-        text: 'lúc nào cũng được yêu thương nhẹ nhàng',
+        text: 'lúc nào cũng khoẻ, ăn ngon và bớt mệc nha',
         createdAt: '2026-12-31',
       },
       {
         id: 'seed-3',
-        text: 'đi uống matcha dâu chung hoài luôn',
+        text: 'thêm nhiều ly matcha dâu ngon xỉu 🍓',
         createdAt: '2026-12-31',
       },
     ],
-    footerNote: 'gửi riêng cho sâu cát ✨',
+    footerNote: 'gửi sâu cát · chúc mừng năm mới 2027 ✨',
   },
 };

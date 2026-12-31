@@ -53,7 +53,7 @@ export interface ArtFramesSystem {
  * Dynamic Multi-Photo 3D Gallery Arc (scroll ~0.12 - 0.54)
  * Gracefully arranges ANY N input photos along a scenic curved 3D spiral/arc so each
  * framed keepsake glides smoothly into center focus as she scrolls, flanked by neighboring
- * frames, subtle floating golden sparkles, and tiny plump pastel clay hearts.
+ * frames, subtle floating golden sparkles, and tiny plump pastel clay stars.
  */
 export function createArtFrames(
   photos: ScenePhotoInput[],
@@ -347,29 +347,33 @@ export function createArtFrames(
     frames.push(newItem);
   }
 
-  // --- Subtle Floating Pastel Clay Hearts & Golden Sparkles flanking the gallery arc ---
-  const heartShape = new THREE.Shape();
-  heartShape.moveTo(0, -0.09);
-  heartShape.bezierCurveTo(0.09, -0.01, 0.13, 0.07, 0.065, 0.11);
-  heartShape.bezierCurveTo(0.025, 0.13, 0.0, 0.09, 0, 0.065);
-  heartShape.bezierCurveTo(0, 0.09, -0.025, 0.13, -0.065, 0.11);
-  heartShape.bezierCurveTo(-0.13, 0.07, -0.09, -0.01, 0, -0.09);
+  // --- Subtle Floating Pastel Clay Stars & Golden Sparkles flanking the gallery arc ---
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? 0.13 : 0.062;
+    const ang = (i / 10) * Math.PI * 2 - Math.PI * 0.5;
+    const x = Math.cos(ang) * r;
+    const y = Math.sin(ang) * r;
+    if (i === 0) starShape.moveTo(x, y);
+    else starShape.lineTo(x, y);
+  }
+  starShape.closePath();
 
-  const clayHeartGeo = new THREE.ExtrudeGeometry(heartShape, {
-    depth: 0.045,
+  const clayStarGeo = new THREE.ExtrudeGeometry(starShape, {
+    depth: 0.04,
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.016,
-    bevelThickness: 0.016,
+    bevelSize: 0.018,
+    bevelThickness: 0.018,
   });
-  clayHeartGeo.center();
+  clayStarGeo.center();
   const goldSparkleGeo = new THREE.OctahedronGeometry(0.055, 0);
-  geometries.push(clayHeartGeo, goldSparkleGeo);
+  geometries.push(clayStarGeo, goldSparkleGeo);
 
-  const clayHeartMat = new THREE.MeshPhysicalMaterial({
+  const clayStarMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#FFFFFF'),
-    roughness: 0.3,
+    roughness: 0.28,
     clearcoat: 0.65,
     clearcoatRoughness: 0.2,
     transparent: true,
@@ -384,28 +388,28 @@ export function createArtFrames(
     transparent: true,
     opacity: 0.9,
   });
-  materials.push(clayHeartMat, goldSparkleMat);
+  materials.push(clayStarMat, goldSparkleMat);
 
-  const heartCount = 16;
+  const starAccentCount = 16;
   const sparkleCount = 24;
-  const heartInstanced = new THREE.InstancedMesh(clayHeartGeo, clayHeartMat, heartCount);
+  const starInstanced = new THREE.InstancedMesh(clayStarGeo, clayStarMat, starAccentCount);
   const sparkleInstanced = new THREE.InstancedMesh(goldSparkleGeo, goldSparkleMat, sparkleCount);
-  heartInstanced.frustumCulled = false;
+  starInstanced.frustumCulled = false;
   sparkleInstanced.frustumCulled = false;
 
-  const heartPalette = [
-    new THREE.Color('#F4A2B3'),
-    new THREE.Color('#FAD0C8'),
-    new THREE.Color('#F9C0CD'),
-    new THREE.Color('#FCE3B8'),
+  const starPalette = [
+    new THREE.Color('#FCE3B2'),
+    new THREE.Color('#F9D6CE'),
+    new THREE.Color('#DCE9D2'),
+    new THREE.Color('#DFD8F4'),
   ];
 
-  const heartAccents: GalleryAccent[] = [];
-  for (let i = 0; i < heartCount; i++) {
-    heartInstanced.setColorAt(i, heartPalette[i % heartPalette.length]);
-    const t = i / Math.max(1, heartCount - 1);
+  const starAccents: GalleryAccent[] = [];
+  for (let i = 0; i < starAccentCount; i++) {
+    starInstanced.setColorAt(i, starPalette[i % starPalette.length]);
+    const t = i / Math.max(1, starAccentCount - 1);
     const side = i % 2 === 0 ? -1 : 1;
-    heartAccents.push({
+    starAccents.push({
       baseX: side * (1.8 + (i % 3) * 0.65),
       baseY: THREE.MathUtils.lerp(topY + 0.7, botY - 0.5, t),
       baseZ: -1.4 + (i % 4) * 0.55,
@@ -415,7 +419,7 @@ export function createArtFrames(
       speed: 0.65 + (i % 4) * 0.15,
     });
   }
-  if (heartInstanced.instanceColor) heartInstanced.instanceColor.needsUpdate = true;
+  if (starInstanced.instanceColor) starInstanced.instanceColor.needsUpdate = true;
 
   const sparkleAccents: GalleryAccent[] = [];
   for (let i = 0; i < sparkleCount; i++) {
@@ -432,7 +436,7 @@ export function createArtFrames(
     });
   }
 
-  group.add(heartInstanced);
+  group.add(starInstanced);
   group.add(sparkleInstanced);
 
   const dummy = new THREE.Object3D();
@@ -538,13 +542,13 @@ export function createArtFrames(
       f.innerPivot.rotation.z = THREE.MathUtils.lerp(f.innerPivot.rotation.z, targetRotZ, damp);
     }
 
-    // Animate flanking pastel clay hearts & golden sparkles
-    clayHeartMat.opacity = 0.88 * vis;
+    // Animate flanking pastel clay stars & golden sparkles
+    clayStarMat.opacity = 0.88 * vis;
     goldSparkleMat.opacity = 0.86 * vis;
     const xNarrow = THREE.MathUtils.lerp(1.0, 0.52, layoutMobileBlend);
 
-    for (let i = 0; i < heartCount; i++) {
-      const a = heartAccents[i];
+    for (let i = 0; i < starAccentCount; i++) {
+      const a = starAccents[i];
       dummy.position.set(
         a.baseX * xNarrow + Math.cos(time * a.speed * motion + a.phase) * a.orbitRadius,
         a.baseY + Math.sin(time * a.speed * 0.85 * motion + a.phase) * 0.22,
@@ -557,9 +561,9 @@ export function createArtFrames(
       );
       dummy.scale.setScalar(a.scale * (0.7 + 0.3 * vis));
       dummy.updateMatrix();
-      heartInstanced.setMatrixAt(i, dummy.matrix);
+      starInstanced.setMatrixAt(i, dummy.matrix);
     }
-    heartInstanced.instanceMatrix.needsUpdate = true;
+    starInstanced.instanceMatrix.needsUpdate = true;
 
     for (let i = 0; i < sparkleCount; i++) {
       const a = sparkleAccents[i];
