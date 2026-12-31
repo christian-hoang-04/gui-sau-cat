@@ -3,14 +3,13 @@ import { ChevronDown } from 'lucide-react';
 
 interface SweetHeroProps {
   name: string;
-  yearRange: string;
   onScrollNext: () => void;
 }
 
 /**
  * Pure wordless sunlit opening over the 3D sky, smiling golden sun & drifting petals.
  */
-export function SweetHero({ name, yearRange, onScrollNext }: SweetHeroProps) {
+export function SweetHero({ name, onScrollNext }: SweetHeroProps) {
   return (
     <section
       id="stage-hero"
@@ -25,7 +24,7 @@ export function SweetHero({ name, yearRange, onScrollNext }: SweetHeroProps) {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="font-display font-medium tracking-tight text-ink"
           style={{
-            fontSize: 'clamp(3rem, 11vw, 5.8rem)',
+            fontSize: 'clamp(3.2rem, 11.5vw, 6rem)',
             lineHeight: 1.24,
           }}
         >
@@ -36,18 +35,9 @@ export function SweetHero({ name, yearRange, onScrollNext }: SweetHeroProps) {
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
           transition={{ duration: 0.85, delay: 0.16 }}
-          className="my-4 h-px w-12 bg-rosewax/40"
+          className="mt-4 h-px w-12 bg-rosewax/40"
           aria-hidden="true"
         />
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.28 }}
-          className="tabular-nums font-sans text-xs font-medium tracking-[0.26em] text-ink-soft"
-        >
-          {yearRange}
-        </motion.p>
       </div>
 
       <motion.button
@@ -55,7 +45,7 @@ export function SweetHero({ name, yearRange, onScrollNext }: SweetHeroProps) {
         onClick={onScrollNext}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.5 }}
+        transition={{ duration: 0.8, delay: 0.45 }}
         aria-label="Scroll to photos"
         className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-[#FFF9F2]/55 text-ink/80 backdrop-blur-sm transition-colors hover:border-rosewax/40 hover:text-rosewax active:scale-95"
       >

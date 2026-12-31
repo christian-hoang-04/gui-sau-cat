@@ -269,7 +269,6 @@ export default function App() {
       <main className="pointer-events-none relative z-10 w-full">
         <SweetHero
           name={storyData.heroName}
-          yearRange={storyData.yearRange}
           onScrollNext={handleScrollToGallery}
         />
 
@@ -278,7 +277,6 @@ export default function App() {
         <CaterpillarStage onFeed={handleFeed} />
 
         <ActFinale
-          countdownTargetISO={storyData.countdownTargetISO}
           fireworkStyles={storyData.fireworkStyles}
           activeStyle={activeFireworkStyle}
           onSelectFireworkStyle={handleSelectFireworkStyle}

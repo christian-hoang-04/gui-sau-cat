@@ -22,8 +22,6 @@ export interface GalleryPhoto {
 export interface StoryData {
   brandLabel: string;
   heroName: string;
-  yearRange: string;
-  countdownTargetISO: string;
   photos: GalleryPhoto[];
   fireworkStyles: { id: FireworkStyle; icon: string; ariaLabel: string }[];
 }
@@ -36,8 +34,6 @@ const BASE = import.meta.env.BASE_URL;
 export const storyData: StoryData = {
   brandLabel: 'Chloe',
   heroName: 'Chloe',
-  yearRange: '2026 → 2027',
-  countdownTargetISO: '2027-01-01T00:00:00+07:00',
   photos: [
     {
       id: 'hero-matcha',
