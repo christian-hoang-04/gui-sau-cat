@@ -13,7 +13,7 @@ interface ActFinaleProps {
   onSpawnLantern: (label?: string) => void;
 }
 
-const STORAGE_KEY = 'nye-2027-chloe-liu-wishes-v5';
+const STORAGE_KEY = 'nye-2027-chloe-wishes-v6';
 
 interface TimeLeft {
   days: number;

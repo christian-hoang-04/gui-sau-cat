@@ -85,14 +85,14 @@ export interface StoryData {
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * Warm, breezy, respectful copy for Lưu Trí Tâm (`bạn Chloe Liu`).
+ * Warm, breezy, respectful copy for Lưu Trí Tâm (`bạn Chloe`).
  * - ONLY the 5 safe photos (`hero.jpg`, `champagne-satin.jpg`, `smile-01..03.jpg`).
  * - Zero stats, zero timestamps, zero fight replays, zero heavy romantic clichés.
  */
 export const storyData: StoryData = {
-  brandLabel: 'gửi bạn Chloe Liu',
+  brandLabel: 'gửi bạn Chloe',
   hero: {
-    title: 'gửi bạn Chloe Liu,',
+    title: 'gửi bạn Chloe,',
     subtitle: 'cuối năm rùi, làm góc nhỏ này chúc bạn Tâm năm mới vui vẻ nha 🥺',
     scrollAriaLabel: 'kéo xuống xem tiếp',
   },
@@ -104,7 +104,7 @@ export const storyData: StoryData = {
         aspect: 1.499,
         objectPosition: '55% 25%',
         caption: 'ly matcha dâu nhìn dịu mắt ghê',
-        alt: 'bạn Chloe Liu cầm điện thoại bên ly matcha dâu',
+        alt: 'bạn Chloe cầm điện thoại bên ly matcha dâu',
       },
       {
         id: 'champagne-satin',
@@ -144,8 +144,8 @@ export const storyData: StoryData = {
     ],
   },
   caterpillar: {
-    title: 'góc nhỏ của bạn Chloe Liu',
-    feedButton: 'tặng bạn Chloe Liu trái dâu 🍓',
+    title: 'góc nhỏ của bạn Chloe',
+    feedButton: 'tặng bạn Chloe trái dâu 🍓',
     feedLines: [
       'măm măm ngon quá 🥺',
       'ăn dâu xong hết mệc rùi nè',
@@ -156,7 +156,7 @@ export const storyData: StoryData = {
     notes: [
       {
         id: 'thank-you',
-        label: 'cảm ơn bạn Chloe Liu',
+        label: 'cảm ơn bạn Chloe',
         text: 'cảm ơn em rất nhiều vì nhiều buổi tối nói chuyện nhó, anh rất là vui, anh rất là biết ơn luôn ấy',
       },
       {
@@ -166,21 +166,21 @@ export const storyData: StoryData = {
       },
       {
         id: 'always-cheerful',
-        label: 'gửi bạn Chloe Liu',
+        label: 'gửi bạn Chloe',
         text: 'em cũng cố gắng lắm rồi, nỗ lực lắm rồi ấy, em rất xứng đáng được yêu thương nè',
       },
     ],
   },
   friendlyBreak: {
     quote: '“k nhận gì chỉ nhận bạn xịn”',
-    line: 'chúc bạn Chloe Liu năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
+    line: 'chúc bạn Chloe năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
   },
   letter: {
-    envelopeRecipient: 'gửi bạn Chloe Liu',
+    envelopeRecipient: 'gửi bạn Chloe',
     sealHint: 'chạm nhẹ để mở nha',
-    salutation: 'gửi bạn Chloe Liu,',
+    salutation: 'gửi bạn Chloe,',
     sentences: [
-      'năm 2026 sắp hết rùi, làm góc nhỏ này gửi chúc mừng năm mới bạn Chloe Liu nè.',
+      'năm 2026 sắp hết rùi, làm góc nhỏ này gửi chúc mừng năm mới bạn Chloe nè.',
       'cảm ơn em rất nhiều vì nhiều buổi tối nói chuyện nhó, anh rất là vui và rất là biết ơn luôn ấy.',
       'chúc bạn Tâm sang 2027 lúc nào cũng vui vẻ, thật nhiều sức khoẻ, ngủ ngon hơn và ngày nào cũng cười thật tươi nha ✨',
     ],
@@ -191,12 +191,12 @@ export const storyData: StoryData = {
   figureWhispers: {
     sunCharm: 'cười xinh như nắng nè ☀️',
     matchaCup: 'bữa nào uống matcha dâu nha 🍓',
-    moonCharm: 'tối nay ngủ ngon nha bạn Chloe Liu 🌙',
+    moonCharm: 'tối nay ngủ ngon nha bạn Chloe 🌙',
     envelopeCharm: 'mở thư chúc năm mới nè 💌',
   },
   finale: {
     titleBefore: 'sắp qua 2027 rùi nè',
-    titleAfter: 'năm mới bình an nha bạn Chloe Liu ✨',
+    titleAfter: 'năm mới bình an nha bạn Chloe ✨',
     countdownTargetISO: '2027-01-01T00:00:00+07:00',
     grandShowButton: 'bắn màn pháo hoa lớn 🎇',
     grandShowReplayButton: 'bắn lại màn lớn nữa nè 🎇',
@@ -219,7 +219,7 @@ export const storyData: StoryData = {
       },
       {
         id: 'seed-2',
-        text: 'bạn Chloe Liu luôn ngủ ngon, khoẻ và cười thiệt tươi',
+        text: 'bạn Chloe luôn ngủ ngon, khoẻ và cười thiệt tươi',
         createdAt: '2026-12-31',
       },
       {
@@ -228,6 +228,6 @@ export const storyData: StoryData = {
         createdAt: '2026-12-31',
       },
     ],
-    footerNote: 'gửi bạn Chloe Liu · chúc mừng năm mới 2027 ✨',
+    footerNote: 'gửi bạn Chloe · chúc mừng năm mới 2027 ✨',
   },
 };
