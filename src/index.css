@@ -3,33 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg-midnight: #0e111a;
-  --bg-plum: #18141e;
-  --bg-storm-deep: #0c121c;
-  --bg-storm-muted: #1a222e;
-  --bg-finale-deep: #070910;
-  --bg-finale-twilight: #12182a;
-
-  --accent-champagne: #e8c98f;
-  --accent-rose-gold: #d89c92;
-  --accent-storm-mist: #9eb0c2;
-  --accent-wax: #6e1f2e;
-  --accent-wax-gold: #c9a462;
-
-  --paper-cream: #f7f1e6;
-  --paper-espresso: #2b2320;
-
-  --safe-top: max(1rem, env(safe-area-inset-top));
+  --safe-top: max(0.85rem, env(safe-area-inset-top));
   --safe-bottom: max(1rem, env(safe-area-inset-bottom));
-  --safe-left: max(1rem, env(safe-area-inset-left));
-  --safe-right: max(1rem, env(safe-area-inset-right));
+  --safe-left: max(0.85rem, env(safe-area-inset-left));
+  --safe-right: max(0.85rem, env(safe-area-inset-right));
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-midnight);
-    color: #f4efe6;
+    background-color: #faf1e4;
+    color: #332724;
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -39,7 +23,7 @@
     margin: 0;
     min-height: 100svh;
     overflow-x: clip;
-    background-color: var(--bg-midnight);
+    background-color: #faf1e4;
   }
 
   /* Vietnamese diacritics need breathing room vertically */
@@ -47,9 +31,9 @@
   h2,
   h3,
   h4 {
-    line-height: 1.28;
-    padding-top: 0.04em;
-    padding-bottom: 0.06em;
+    line-height: 1.3;
+    padding-top: 0.05em;
+    padding-bottom: 0.08em;
   }
 
   p {
@@ -69,64 +53,52 @@
   }
 }
 
-/* Subtle inline SVG film/paper grain overlay (lightweight, zero external asset) */
-.bg-grain::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+/* Gallery frosted glass cards adapting smoothly across warm-light vs twilight sky */
+.glass-card-light {
+  background: rgba(255, 250, 244, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 16px 42px -18px rgba(84, 58, 48, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* Subtle parchment paper texture for letter & envelope */
-.paper-texture {
-  background-color: #f7f1e6;
+.glass-card-twilight {
+  background: rgba(20, 25, 44, 0.56);
+  border: 1px solid rgba(246, 241, 234, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 22px 52px -18px rgba(6, 8, 18, 0.55), inset 0 1px 0 rgba(255, 245, 232, 0.14);
+}
+
+/* Warm blush-cream linen parchment for Act 5 envelope & letter */
+.linen-paper {
+  background-color: #fbf4ec;
   background-image:
-    radial-gradient(ellipse at 20% 10%, rgba(255, 252, 245, 0.85) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 90%, rgba(218, 198, 168, 0.45) 0%, transparent 60%),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.055'/%3E%3C/svg%3E");
+    radial-gradient(ellipse at 20% 8%, rgba(255, 253, 250, 0.92) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 92%, rgba(233, 185, 190, 0.24) 0%, transparent 58%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.045'/%3E%3C/svg%3E");
   background-size: 100% 100%, 100% 100%, 160px 160px;
 }
 
-/* Frosted smoked glass card */
-.glass-warm {
-  background: rgba(255, 245, 232, 0.055);
-  border: 1px solid rgba(232, 201, 143, 0.16);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+/* Delicate wavy underline motif */
+.wavy-rose-underline {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.2em;
 }
 
-.glass-storm {
-  background: rgba(158, 176, 194, 0.06);
-  border: 1px solid rgba(158, 176, 194, 0.18);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Translucent masking tape corner for Polaroid photos */
-.polaroid-tape {
-  background: linear-gradient(
-    180deg,
-    rgba(244, 234, 212, 0.58) 0%,
-    rgba(229, 213, 184, 0.46) 100%
-  );
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(1px);
-  border-left: 1px dashed rgba(255, 255, 255, 0.25);
-  border-right: 1px dashed rgba(255, 255, 255, 0.25);
-}
-
-/* Horizontal mobile filmstrip scroll utility */
-.filmstrip-scroll {
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.filmstrip-scroll::-webkit-scrollbar {
-  display: none;
+.wavy-rose-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  pointer-events: none;
+  opacity: 0.72;
+  background-image: url("data:image/svg+xml,%3Csvg width='32' height='8' viewBox='0 0 32 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 4C4 0.5 8 0.5 12 4C16 7.5 20 7.5 24 4C28 0.5 32 0.5 32 4' stroke='%23C88B93' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 26px 7px;
 }
 
 /* 3D envelope perspective utilities */
@@ -141,37 +113,15 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Floating sky lantern drift animation */
-@keyframes lantern-float {
-  0% {
-    transform: translate3d(0, 12px, 0) scale(0.92);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  30% {
-    transform: translate3d(var(--sway-x, 12px), -28vh, 0) scale(0.96);
-  }
-  65% {
-    transform: translate3d(calc(var(--sway-x, 12px) * -0.8), -62vh, 0) scale(0.84);
-    opacity: 0.92;
-  }
-  100% {
-    transform: translate3d(calc(var(--sway-x, 12px) * 0.4), -98vh, 0) scale(0.66);
-    opacity: 0;
-  }
-}
-
 @keyframes gentle-pulse {
   0%,
   100% {
-    opacity: 0.65;
+    opacity: 0.6;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale(1.06);
   }
 }
 
@@ -179,83 +129,34 @@
   0%,
   100% {
     transform: translateY(0);
-    opacity: 0.65;
+    opacity: 0.62;
   }
   50% {
-    transform: translateY(7px);
+    transform: translateY(6px);
     opacity: 1;
   }
-}
-
-@keyframes sparkle-soft {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
-}
-
-.animate-lantern {
-  animation: lantern-float var(--lantern-duration, 24s) linear var(--lantern-delay, 0s) infinite;
 }
 
 .animate-gentle-pulse {
-  animation: gentle-pulse 3.6s ease-in-out infinite;
+  animation: gentle-pulse 3.2s ease-in-out infinite;
 }
 
 .animate-scroll-cue {
   animation: scroll-cue-bounce 2.4s ease-in-out infinite;
 }
 
-.animate-sparkle-soft {
-  animation: sparkle-soft 2.6s ease-in-out infinite;
-}
-
-/* Custom warm focus ring */
 :focus-visible {
-  outline: 2px solid #e8c98f;
+  outline: 2px solid #c88b93;
   outline-offset: 3px;
 }
 
-/* Subtle wavy accent underline (playful motif nod from artifact notes) */
-.wavy-gold-underline {
-  position: relative;
-  display: inline-block;
-  padding-bottom: 0.22em;
-}
-
-.wavy-gold-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 8px;
-  pointer-events: none;
-  opacity: 0.72;
-  background-image: url("data:image/svg+xml,%3Csvg width='32' height='8' viewBox='0 0 32 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 4C4 0.5 8 0.5 12 4C16 7.5 20 7.5 24 4C28 0.5 32 0.5 32 4' stroke='%23E8C98F' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 28px 8px;
-}
-
-/* Reduced motion safeguards */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-lantern,
   .animate-gentle-pulse,
-  .animate-scroll-cue,
-  .animate-sparkle-soft {
+  .animate-scroll-cue {
     animation: none !important;
-  }
-
-  .bg-grain::before {
-    opacity: 0.02;
   }
 }

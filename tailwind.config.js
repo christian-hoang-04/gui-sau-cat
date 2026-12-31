@@ -4,44 +4,45 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: {
-          DEFAULT: '#0E111A',
-          deep: '#070910',
-          twilight: '#12182A',
-          plum: '#18141E',
+        // Warm sunlit gallery opening palette (0.00–0.58)
+        cream: {
+          DEFAULT: '#FAF1E4',
+          peach: '#F4DEC9',
+          linen: '#FBF4EC',
+          edge: '#E6D5C1',
         },
-        storm: {
-          DEFAULT: '#0C121C',
-          muted: '#1A222E',
-          mist: '#9EB0C2',
-          slate: '#6B7F94',
+        ink: {
+          DEFAULT: '#332724',
+          soft: '#66544F',
+          muted: '#86726C',
+        },
+        sage: {
+          DEFAULT: '#8FA88B',
+          soft: '#DCE5D7',
+          deep: '#5C7559',
+        },
+        // Pastel-blush & rose wax accents
+        rosewax: {
+          DEFAULT: '#A94F62',
+          dark: '#7F3444',
+          blush: '#E9B9BE',
+          gold: '#D8B27A',
+        },
+        // Candlelit twilight finale palette (0.58–1.00)
+        midnight: {
+          DEFAULT: '#14192C',
+          deep: '#0E1220',
+          indigo: '#263248',
+          slate: '#3A4660',
         },
         champagne: {
           DEFAULT: '#E8C98F',
           bright: '#F5DCA4',
           soft: '#C9A462',
         },
-        rosegold: {
-          DEFAULT: '#D89C92',
-          bright: '#E89E96',
-        },
         ivory: {
-          DEFAULT: '#F4EFE6',
-          muted: '#CFC7BA',
-        },
-        parchment: {
-          DEFAULT: '#F7F1E6',
-          aged: '#EFE5D4',
-          edge: '#DFD2BC',
-        },
-        espresso: {
-          DEFAULT: '#2B2320',
-          muted: '#5D4F49',
-        },
-        wax: {
-          DEFAULT: '#6E1F2E',
-          dark: '#4D141F',
-          emboss: '#C9A462',
+          DEFAULT: '#F6F1EA',
+          muted: '#D5CCC2',
         },
         lantern: {
           DEFAULT: '#FFB85C',
@@ -55,9 +56,9 @@ export default {
         script: ['"Dancing Script"', 'cursive'],
       },
       boxShadow: {
-        polaroid: '0 14px 34px -10px rgba(0, 0, 0, 0.55), 0 4px 12px -4px rgba(0, 0, 0, 0.35)',
-        'polaroid-hover': '0 24px 48px -12px rgba(232, 201, 143, 0.16), 0 12px 28px -8px rgba(0, 0, 0, 0.6)',
-        envelope: '0 26px 60px -18px rgba(0, 0, 0, 0.72), 0 0 80px -24px rgba(232, 201, 143, 0.18)',
+        'glass-light': '0 16px 42px -18px rgba(84, 58, 48, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72)',
+        'glass-twilight': '0 20px 50px -18px rgba(6, 8, 18, 0.56), inset 0 1px 0 rgba(255, 245, 232, 0.16)',
+        envelope: '0 24px 56px -18px rgba(10, 12, 24, 0.42), 0 0 60px -22px rgba(233, 185, 190, 0.28)',
         lantern: '0 0 28px rgba(255, 184, 92, 0.45), 0 0 60px rgba(255, 226, 168, 0.2)',
       },
     },

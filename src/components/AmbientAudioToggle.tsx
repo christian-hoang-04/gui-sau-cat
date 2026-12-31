@@ -5,21 +5,20 @@ interface AmbientAudioToggleProps {
   onToggle: () => void;
   labelOff: string;
   labelOn: string;
-  tone?: 'warm' | 'storm';
+  tone?: 'light' | 'twilight';
 }
 
 /**
- * Floating opt-in ambient audio toggle pill.
- * Respects iOS safe-area insets and >= 44x44px touch target requirement.
+ * Opt-in ambient music-box pill respecting safe-area insets and >= 44x44px tap target.
  */
 export function AmbientAudioToggle({
   isPlaying,
   onToggle,
   labelOff,
   labelOn,
-  tone = 'warm',
+  tone = 'light',
 }: AmbientAudioToggleProps) {
-  const isStorm = tone === 'storm';
+  const isLight = tone === 'light';
 
   return (
     <button
@@ -27,18 +26,14 @@ export function AmbientAudioToggle({
       onClick={onToggle}
       aria-pressed={isPlaying}
       aria-label={isPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-      style={{
-        top: 'max(0.85rem, env(safe-area-inset-top))',
-        right: 'max(0.85rem, env(safe-area-inset-right))',
-      }}
-      className={`fixed z-50 inline-flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium tracking-wide transition-all duration-500 active:scale-95 ${
-        isPlaying
-          ? isStorm
-            ? 'border-storm-mist/45 bg-[#121A26]/80 text-ivory shadow-[0_6px_22px_rgba(158,176,194,0.2)]'
-            : 'border-champagne/45 bg-[#16131D]/80 text-champagne-bright shadow-[0_6px_24px_rgba(232,201,143,0.18)]'
-          : isStorm
-            ? 'border-storm-mist/25 bg-[#0C121C]/70 text-storm-mist hover:border-storm-mist/45'
-            : 'border-ivory/20 bg-midnight/65 text-ivory/90 hover:border-champagne/40'
+      className={`pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium tracking-wide backdrop-blur-md transition-all duration-700 active:scale-95 ${
+        isLight
+          ? isPlaying
+            ? 'border-rosewax/35 bg-[#FFF6F2]/85 text-rosewax-dark shadow-[0_8px_24px_-8px_rgba(169,79,98,0.28)]'
+            : 'border-white/75 bg-[#FFF9F2]/72 text-ink shadow-[0_6px_22px_-8px_rgba(84,58,48,0.2)] hover:bg-[#FFF9F2]/90'
+          : isPlaying
+            ? 'border-champagne/45 bg-midnight/75 text-champagne-bright shadow-[0_6px_24px_rgba(232,201,143,0.22)]'
+            : 'border-ivory/20 bg-midnight/60 text-ivory/90 hover:border-champagne/40'
       }`}
     >
       <span className="relative flex h-5 w-5 items-center justify-center">
@@ -49,7 +44,9 @@ export function AmbientAudioToggle({
         )}
         {!isPlaying && (
           <span
-            className="animate-gentle-pulse pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-champagne"
+            className={`animate-gentle-pulse pointer-events-none absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ${
+              isLight ? 'bg-rosewax' : 'bg-champagne'
+            }`}
             aria-hidden="true"
           />
         )}
@@ -58,7 +55,7 @@ export function AmbientAudioToggle({
         {isPlaying ? labelOn : labelOff}
       </span>
       <span className="whitespace-nowrap sm:hidden">
-        {isPlaying ? 'Đang bật' : 'Âm nhạc'}
+        {isPlaying ? 'đang phát' : 'nhạc'}
       </span>
     </button>
   );
