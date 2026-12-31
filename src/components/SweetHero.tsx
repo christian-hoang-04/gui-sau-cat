@@ -2,21 +2,15 @@ import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 
 interface SweetHeroProps {
-  title: string;
-  subtitle: string;
-  scrollAriaLabel: string;
+  name: string;
+  yearRange: string;
   onScrollNext: () => void;
 }
 
 /**
- * Quiet, uncluttered gallery opening over the sunlit 3D sky, smiling sun & drifting petals.
+ * Pure wordless sunlit opening over the 3D sky, smiling golden sun & drifting petals.
  */
-export function SweetHero({
-  title,
-  subtitle,
-  scrollAriaLabel,
-  onScrollNext,
-}: SweetHeroProps) {
+export function SweetHero({ name, yearRange, onScrollNext }: SweetHeroProps) {
   return (
     <section
       id="stage-hero"
@@ -31,39 +25,38 @@ export function SweetHero({
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="font-display font-medium tracking-tight text-ink"
           style={{
-            fontSize: 'clamp(2.65rem, 9.5vw, 5.25rem)',
-            lineHeight: 1.28,
+            fontSize: 'clamp(3rem, 11vw, 5.8rem)',
+            lineHeight: 1.24,
           }}
         >
-          <span className="inline-block py-1">{title}</span>
+          <span className="inline-block py-1">{name}</span>
         </motion.h1>
 
         <motion.div
           initial={{ scaleX: 0, opacity: 0 }}
           animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.85, delay: 0.18 }}
-          className="my-5 h-px w-12 bg-rosewax/40"
+          transition={{ duration: 0.85, delay: 0.16 }}
+          className="my-4 h-px w-12 bg-rosewax/40"
           aria-hidden="true"
         />
 
         <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-sm font-letter text-[1.04rem] leading-relaxed text-ink-soft sm:text-[1.15rem]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.28 }}
+          className="tabular-nums font-sans text-xs font-medium tracking-[0.26em] text-ink-soft"
         >
-          {subtitle}
+          {yearRange}
         </motion.p>
       </div>
 
-      {/* Quiet minimal scroll arrow */}
       <motion.button
         type="button"
         onClick={onScrollNext}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.55 }}
-        aria-label={scrollAriaLabel}
+        transition={{ duration: 0.8, delay: 0.5 }}
+        aria-label="Scroll to photos"
         className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-ink/15 bg-[#FFF9F2]/55 text-ink/80 backdrop-blur-sm transition-colors hover:border-rosewax/40 hover:text-rosewax active:scale-95"
       >
         <ChevronDown className="animate-scroll-cue h-5 w-5" aria-hidden="true" />

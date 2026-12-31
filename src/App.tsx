@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { storyData } from './data/storyData';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { mountKeepsakeScene } from './scene/KeepsakeScene';
 import type {
   FireworkStyle,
   KeepsakeSceneController,
-  SceneFigureKind,
   ScenePhotoInput,
 } from './scene/types';
 import { TopBar } from './components/TopBar';
 import { SweetHero } from './components/SweetHero';
 import { GalleryOverlay } from './components/GalleryOverlay';
 import { CaterpillarStage } from './components/CaterpillarStage';
-import { FriendlyBreakCard } from './components/FriendlyBreakCard';
-import { ActLetterEnvelope } from './components/ActLetterEnvelope';
 import { ActFinale } from './components/ActFinale';
 import { LightboxModal } from './components/LightboxModal';
 
@@ -24,8 +20,8 @@ interface ScrollKnot {
 }
 
 /**
- * Computes strictly monotonic piecewise-linear scroll knots mapping real DOM
- * section positions onto the exact 3D camera progress stops (0..1).
+ * Strictly monotonic piecewise-linear scroll knots mapping real DOM positions
+ * onto the 3D camera journey (0..1) across the 4 pure-visual stages.
  */
 function measureScrollKnots(): ScrollKnot[] {
   const vh = Math.max(1, window.innerHeight);
@@ -45,8 +41,6 @@ function measureScrollKnots(): ScrollKnot[] {
 
   const gallery = getRect('stage-gallery');
   const caterpillar = getRect('stage-caterpillar');
-  const smileBack = getRect('stage-smile-back');
-  const letter = getRect('stage-letter');
   const finale = getRect('stage-finale');
 
   const raw: ScrollKnot[] = [
@@ -61,32 +55,19 @@ function measureScrollKnots(): ScrollKnot[] {
     },
     {
       y: caterpillar
-        ? clampY(caterpillar.top + caterpillar.height * 0.42 - vh * 0.5)
+        ? clampY(caterpillar.top + caterpillar.height * 0.5 - vh * 0.5)
         : maxScroll * 0.57,
       p: 0.57,
     },
     {
-      y: smileBack
-        ? clampY(smileBack.top + smileBack.height * 0.5 - vh * 0.5)
-        : maxScroll * 0.65,
-      p: 0.65,
-    },
-    {
-      y: letter
-        ? clampY(letter.top + letter.height * 0.5 - vh * 0.5)
-        : maxScroll * 0.76,
-      p: 0.76,
-    },
-    {
       y: finale
-        ? clampY(finale.top + finale.height * 0.44 - vh * 0.5)
-        : maxScroll * 0.9,
-      p: 0.9,
+        ? clampY(finale.top + finale.height * 0.45 - vh * 0.5)
+        : maxScroll * 0.88,
+      p: 0.88,
     },
     { y: maxScroll, p: 1.0 },
   ];
 
-  // Enforce strict monotonicity (zero NaN / div-by-zero)
   const out: ScrollKnot[] = [raw[0]];
   for (let i = 1; i < raw.length - 1; i += 1) {
     const prevY = out[out.length - 1].y;
@@ -127,62 +108,17 @@ export default function App() {
   const [tone, setTone] = useState<'light' | 'twilight'>('light');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeFireworkStyle, setActiveFireworkStyle] = useState<FireworkStyle>('auto');
-  const [feedCount, setFeedCount] = useState(0);
-  const [activeSpeech, setActiveSpeech] = useState<string | null>(null);
-  const [figureWhisper, setFigureWhisper] = useState<string | null>(null);
-
-  const speechTimerRef = useRef<number | null>(null);
-  const whisperTimerRef = useRef<number | null>(null);
 
   const scenePhotos = useMemo<ScenePhotoInput[]>(
     () =>
-      storyData.gallery.photos.map((p) => ({
+      storyData.photos.map((p) => ({
         id: p.id,
         src: p.src,
         aspect: p.aspect,
-        title: p.caption,
+        title: p.alt,
       })),
     []
   );
-
-  const triggerCaterpillarReaction = useCallback(() => {
-    setFeedCount((prev) => {
-      const next = prev + 1;
-      const lines = storyData.caterpillar.feedLines;
-      setActiveSpeech(lines[(next - 1) % lines.length]);
-      return next;
-    });
-    if (speechTimerRef.current) {
-      window.clearTimeout(speechTimerRef.current);
-    }
-    speechTimerRef.current = window.setTimeout(() => {
-      setActiveSpeech(null);
-    }, 3400);
-  }, []);
-
-  const handleFigureTap = useCallback((kind: SceneFigureKind) => {
-    const message = storyData.figureWhispers[kind];
-    if (message) {
-      setFigureWhisper(message);
-      if (whisperTimerRef.current) {
-        window.clearTimeout(whisperTimerRef.current);
-      }
-      whisperTimerRef.current = window.setTimeout(() => {
-        setFigureWhisper(null);
-      }, 2400);
-    }
-    if (kind === 'envelopeCharm') {
-      document.getElementById('stage-letter')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }
-  }, []);
-
-  const handleFeedButton = useCallback(() => {
-    controllerRef.current?.feedCaterpillar();
-    triggerCaterpillarReaction();
-  }, [triggerCaterpillarReaction]);
 
   // Mount full-viewport Three.js 3D Keepsake World
   useEffect(() => {
@@ -194,8 +130,6 @@ export default function App() {
       reducedMotion,
       callbacks: {
         onSelectPhoto: (index) => setLightboxIndex(index),
-        onCaterpillarTap: () => triggerCaterpillarReaction(),
-        onFigureTap: (kind) => handleFigureTap(kind),
       },
     });
     controllerRef.current = controller;
@@ -209,14 +143,12 @@ export default function App() {
     }
 
     return () => {
-      if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
-      if (whisperTimerRef.current) window.clearTimeout(whisperTimerRef.current);
       controller.dispose();
       controllerRef.current = null;
     };
-  }, [scenePhotos, reducedMotion, triggerCaterpillarReaction, handleFigureTap]);
+  }, [scenePhotos, reducedMotion]);
 
-  // Pixel-perfect piecewise DOM-to-3D scroll sync recomputed on resize & fonts.ready
+  // Pixel-locked DOM-to-3D scroll sync
   useEffect(() => {
     let rafId = 0;
     let lastTone: 'light' | 'twilight' = 'light';
@@ -283,6 +215,10 @@ export default function App() {
     });
   }, []);
 
+  const handleFeed = useCallback(() => {
+    controllerRef.current?.feedCaterpillar();
+  }, []);
+
   const handleTriggerGrandShow = useCallback(() => {
     controllerRef.current?.triggerGrandShow();
   }, []);
@@ -293,13 +229,13 @@ export default function App() {
     controllerRef.current?.triggerFireworks(2, style);
   }, []);
 
-  const handleSpawnLantern = useCallback((label?: string) => {
-    controllerRef.current?.spawnWishLantern(label);
+  const handleSpawnLantern = useCallback(() => {
+    controllerRef.current?.spawnWishLantern();
   }, []);
 
   return (
     <div className="relative min-h-[100svh] w-full overflow-x-clip">
-      {/* Fixed Full-Viewport 3D WebGL Keepsake World */}
+      {/* Fixed Full-Viewport 3D WebGL World */}
       <div
         ref={canvasMountRef}
         className="fixed inset-0 z-0 h-[100dvh] w-full bg-cream"
@@ -313,7 +249,7 @@ export default function App() {
         onBrandClick={handleScrollTop}
       />
 
-      {/* Whisper-thin 1px vertical stationery scroll thread on desktop */}
+      {/* Whisper-thin 1px vertical scroll thread on desktop */}
       <div
         className={`pointer-events-none fixed right-5 top-1/2 z-40 hidden h-28 w-px -translate-y-1/2 overflow-hidden transition-colors duration-700 sm:block ${
           tone === 'light' ? 'bg-ink/15' : 'bg-ivory/18'
@@ -329,38 +265,21 @@ export default function App() {
         />
       </div>
 
-      {/* Airy Scroll Overlay UI (`pointer-events-none` by default so 3D frames, figures & sky stay directly tappable!) */}
+      {/* Pure visual scroll journey (`pointer-events-none` so 3D frames, figures & sky stay directly tappable) */}
       <main className="pointer-events-none relative z-10 w-full">
         <SweetHero
-          title={storyData.hero.title}
-          subtitle={storyData.hero.subtitle}
-          scrollAriaLabel={storyData.hero.scrollAriaLabel}
+          name={storyData.heroName}
+          yearRange={storyData.yearRange}
           onScrollNext={handleScrollToGallery}
         />
 
-        <GalleryOverlay
-          photos={storyData.gallery.photos}
-          onSelectPhoto={setLightboxIndex}
-        />
+        <GalleryOverlay photos={storyData.photos} />
 
-        <CaterpillarStage
-          title={storyData.caterpillar.title}
-          feedButton={storyData.caterpillar.feedButton}
-          activeSpeech={activeSpeech}
-          feedCount={feedCount}
-          onFeed={handleFeedButton}
-          notes={storyData.caterpillar.notes}
-        />
-
-        <FriendlyBreakCard
-          quote={storyData.friendlyBreak.quote}
-          line={storyData.friendlyBreak.line}
-        />
-
-        <ActLetterEnvelope letter={storyData.letter} />
+        <CaterpillarStage onFeed={handleFeed} />
 
         <ActFinale
-          data={storyData.finale}
+          countdownTargetISO={storyData.countdownTargetISO}
+          fireworkStyles={storyData.fireworkStyles}
           activeStyle={activeFireworkStyle}
           onSelectFireworkStyle={handleSelectFireworkStyle}
           onTriggerGrandShow={handleTriggerGrandShow}
@@ -368,35 +287,9 @@ export default function App() {
         />
       </main>
 
-      {/* Delicate 2.4s whisper toast when tapping sculpted 3D figures */}
-      <div
-        className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-5"
-        style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
-        aria-live="polite"
-      >
-        <AnimatePresence>
-          {figureWhisper && (
-            <motion.div
-              key={figureWhisper}
-              initial={{ opacity: 0, y: 12, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={`rounded-full border px-5 py-2.5 font-letter text-sm shadow-lg backdrop-blur-md ${
-                tone === 'light'
-                  ? 'border-ink/12 bg-[#FFFBF5]/90 text-ink'
-                  : 'border-ivory/20 bg-[#14192C]/82 text-champagne-bright'
-              }`}
-            >
-              {figureWhisper}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Accessible Photo Lightbox */}
+      {/* Pure Visual Lightbox */}
       <LightboxModal
-        photos={storyData.gallery.photos}
+        photos={storyData.photos}
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}

@@ -11,10 +11,9 @@ interface LightboxModalProps {
 }
 
 /**
- * Accessible full-screen Lightbox modal.
- * - `object-contain` so the whole photo is visible.
- * - Caps display width/height for compact 238×237 grid crops so they remain crisp.
- * - Separated `[isOpen]` lifecycle effect + Tab focus trap + swipe + Escape/Arrows.
+ * Pure visual full-screen Lightbox modal (zero text captions).
+ * - `object-contain` with crisp 320px cream-framed cap for compact grid crops.
+ * - Tab focus trap, focus restoration, swipe, Escape & Arrow keys.
  */
 export function LightboxModal({
   photos,
@@ -41,7 +40,7 @@ export function LightboxModal({
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
-      lastFocusedRef.current?.focus?.();
+      lastFocusedRef.current?.focus?.({ preventScroll: true });
     };
   }, [isOpen]);
 
@@ -106,7 +105,7 @@ export function LightboxModal({
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`xem ảnh: ${current.caption}`}
+          aria-label={current.alt}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -120,16 +119,13 @@ export function LightboxModal({
             paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
           }}
         >
-          {/* Top Bar */}
-          <div
-            className="flex items-center justify-end"
-            onClick={(e) => e.stopPropagation()}
-          >
+          {/* Close control */}
+          <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
             <button
               ref={closeBtnRef}
               type="button"
               onClick={onClose}
-              aria-label="đóng ảnh"
+              aria-label="Close photo"
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-ivory/20 bg-white/10 text-ivory transition-colors hover:border-champagne/50 hover:bg-champagne/20 active:scale-95"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -145,7 +141,7 @@ export function LightboxModal({
               <button
                 type="button"
                 onClick={() => onNavigate((activeIndex - 1 + photos.length) % photos.length)}
-                aria-label="ảnh trước"
+                aria-label="Previous photo"
                 className="absolute left-0 z-10 hidden min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-ivory/20 bg-black/45 text-ivory transition-colors hover:border-champagne/50 md:inline-flex"
               >
                 <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -163,7 +159,7 @@ export function LightboxModal({
               className={
                 current.compact
                   ? 'max-h-[320px] w-auto max-w-[min(86vw,320px)] rounded-2xl border-8 border-[#FBF4EC] object-contain shadow-[0_24px_60px_rgba(0,0,0,0.75)]'
-                  : 'max-h-[64svh] w-auto max-w-full rounded-xl object-contain shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:max-h-[68svh]'
+                  : 'max-h-[70svh] w-auto max-w-full rounded-xl object-contain shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:max-h-[74svh]'
               }
             />
 
@@ -171,7 +167,7 @@ export function LightboxModal({
               <button
                 type="button"
                 onClick={() => onNavigate((activeIndex + 1) % photos.length)}
-                aria-label="ảnh sau"
+                aria-label="Next photo"
                 className="absolute right-0 z-10 hidden min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-ivory/20 bg-black/45 text-ivory transition-colors hover:border-champagne/50 md:inline-flex"
               >
                 <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -179,36 +175,41 @@ export function LightboxModal({
             )}
           </div>
 
-          {/* One-line caption + mobile prev/next */}
+          {/* Mobile icon-only prev/next + minimal progress dots */}
           <div
-            className="mx-auto w-full max-w-lg text-center"
+            className="mx-auto flex flex-col items-center gap-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="font-letter text-base italic text-ivory/95">
-              {current.caption}
-            </p>
+            <div className="flex items-center gap-2" aria-hidden="true">
+              {photos.map((p, idx) => (
+                <span
+                  key={p.id}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === activeIndex ? 'w-5 bg-champagne-bright' : 'w-1.5 bg-ivory/35'
+                  }`}
+                />
+              ))}
+            </div>
 
             {photos.length > 1 && (
-              <div className="mt-4 flex items-center justify-center gap-4 md:hidden">
+              <div className="flex items-center justify-center gap-4 md:hidden">
                 <button
                   type="button"
                   onClick={() =>
                     onNavigate((activeIndex - 1 + photos.length) % photos.length)
                   }
-                  aria-label="ảnh trước"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-ivory/20 bg-white/10 px-4 text-xs font-medium text-ivory active:scale-95"
+                  aria-label="Previous photo"
+                  className="inline-flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full border border-ivory/20 bg-white/10 text-ivory active:scale-95"
                 >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>trước</span>
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate((activeIndex + 1) % photos.length)}
-                  aria-label="ảnh sau"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-ivory/20 bg-white/10 px-4 text-xs font-medium text-ivory active:scale-95"
+                  aria-label="Next photo"
+                  className="inline-flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full border border-ivory/20 bg-white/10 text-ivory active:scale-95"
                 >
-                  <span>tiếp</span>
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
             )}
