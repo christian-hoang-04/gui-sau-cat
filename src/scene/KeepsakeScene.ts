@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {
+  FireworkStyle,
   KeepsakeSceneController,
   KeepsakeSceneOptions,
   SceneCallbacks,
@@ -14,6 +15,7 @@ import { createAtmosphere } from './Atmosphere';
 import { createLanternsAndFireworks } from './LanternsAndFireworks';
 
 export type {
+  FireworkStyle,
   SceneFigureKind,
   ScenePhotoInput,
   SceneCallbacks,
@@ -25,6 +27,8 @@ const NOOP_CONTROLLER: KeepsakeSceneController = {
   setScrollProgress: () => undefined,
   feedCaterpillar: () => undefined,
   triggerFireworks: () => undefined,
+  triggerGrandShow: () => undefined,
+  setSkyTapStyle: () => undefined,
   spawnWishLantern: () => undefined,
   dispose: () => undefined,
 };
@@ -477,9 +481,19 @@ export function mountKeepsakeScene(
       sculptedFigures.cheerMatchaCup();
     },
 
-    triggerFireworks(burstCount = 3): void {
+    triggerFireworks(burstCount = 3, style?: FireworkStyle): void {
       if (isDisposed) return;
-      lanternsAndFireworks.triggerFireworks(burstCount, camera.position, reducedMotion);
+      lanternsAndFireworks.triggerFireworks(burstCount, camera.position, reducedMotion, style);
+    },
+
+    triggerGrandShow(): void {
+      if (isDisposed) return;
+      lanternsAndFireworks.triggerGrandShow(camera.position, reducedMotion);
+    },
+
+    setSkyTapStyle(style: FireworkStyle): void {
+      if (isDisposed) return;
+      lanternsAndFireworks.setSkyTapStyle(style);
     },
 
     spawnWishLantern(label?: string): void {

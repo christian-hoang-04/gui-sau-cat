@@ -38,8 +38,23 @@ export interface LanternWish {
   createdAt: string;
 }
 
+export interface CinemaSceneItem {
+  id: string;
+  durationMs: number;
+  kind: 'title' | 'single' | 'diptych' | 'finale';
+  src?: string;
+  alt?: string;
+  compact?: boolean;
+  /** Second photo for diptych scenes */
+  srcB?: string;
+  altB?: string;
+  caption: string;
+  title?: string;
+}
+
 export interface StoryData {
   brandLabel: string;
+  cinemaNavLabel: string;
   audioLabels: {
     off: string;
     on: string;
@@ -47,10 +62,16 @@ export interface StoryData {
   hero: {
     title: string;
     subtitle: string;
+    cinemaCta: string;
     scrollAriaLabel: string;
   };
   gallery: {
     photos: GalleryPhoto[];
+  };
+  cinema: {
+    scenes: CinemaSceneItem[];
+    replayLabel: string;
+    toFireworksLabel: string;
   };
   caterpillar: {
     title: string;
@@ -81,8 +102,9 @@ export interface StoryData {
     titleBefore: string;
     titleAfter: string;
     countdownTargetISO: string;
-    fireworksButton: string;
-    fireworksAgainButton: string;
+    grandShowButton: string;
+    grandShowReplayButton: string;
+    fireworkStyles: { id: 'auto' | 'heart' | 'willow' | 'ring' | 'doublePop'; label: string }[];
     skyFireworkHint: string;
     wishHeading: string;
     wishPlaceholder: string;
@@ -101,6 +123,7 @@ const BASE = import.meta.env.BASE_URL;
  */
 export const storyData: StoryData = {
   brandLabel: 'gửi sâu cát',
+  cinemaNavLabel: 'phim nhỏ',
   audioLabels: {
     off: 'mở nhạc nhỏ',
     on: 'đang phát',
@@ -108,6 +131,7 @@ export const storyData: StoryData = {
   hero: {
     title: 'gửi sâu cát,',
     subtitle: 'cảm ơn em vì đã xuất hiện ở cuối năm 2026 của anh nha 🥺',
+    cinemaCta: 'xem cuốn phim nhỏ 🎬',
     scrollAriaLabel: 'kéo xuống xem tiếp',
   },
   gallery: {
@@ -162,6 +186,69 @@ export const storyData: StoryData = {
         caption: 'con mèo cầm khoai cưng xỉu',
         alt: 'chú mèo mắt tròn ôm củ khoai lang nướng',
         compact: true,
+      },
+    ],
+  },
+  cinema: {
+    replayLabel: 'xem lại',
+    toFireworksLabel: 'ra coi pháo hoa 🎇',
+    scenes: [
+      {
+        id: 'cine-01-title',
+        durationMs: 4000,
+        kind: 'title',
+        title: 'cuốn phim nhỏ',
+        caption: 'gửi sâu cát',
+      },
+      {
+        id: 'cine-02-hero',
+        durationMs: 5500,
+        kind: 'single',
+        src: `${BASE}images/hero.jpg`,
+        alt: 'sâu cát cầm điện thoại bên ly matcha dâu',
+        caption: 'cảm ơn em vì đã xuất hiện ở cuối năm của anh nha 🥺',
+      },
+      {
+        id: 'cine-03-satin',
+        durationMs: 5500,
+        kind: 'single',
+        src: `${BASE}images/champagne-satin.jpg`,
+        alt: 'chân dung áo satin màu champagne cạnh chiếc bánh kem nhỏ hình hoa hồng',
+        caption: 'bánh xinh mà người còn xinh hơn nữa mò',
+      },
+      {
+        id: 'cine-04-diptych',
+        durationMs: 6000,
+        kind: 'diptych',
+        src: `${BASE}images/smile-01.jpg`,
+        alt: 'cận cảnh trái dâu đỏ trên chiếc nĩa hồng',
+        srcB: `${BASE}images/smile-02.jpg`,
+        altB: 'bàn tay với bộ móng đầu vàng nhỏ xinh',
+        compact: true,
+        caption: 'mấy khoảnh khắc nhỏ xíu mà làm anh cười hoài á 🍓',
+      },
+      {
+        id: 'cine-05-cat',
+        durationMs: 6000,
+        kind: 'single',
+        src: `${BASE}images/smile-03.jpg`,
+        alt: 'chú mèo mắt tròn ôm củ khoai lang nướng',
+        compact: true,
+        caption: 'từ em anh học cách dịu dàng hơn — em đáng yêu thương lắm á',
+      },
+      {
+        id: 'cine-06-sunset',
+        durationMs: 6500,
+        kind: 'single',
+        src: `${BASE}images/sunset-silhouette.jpg`,
+        alt: 'bóng dáng đứng trước hoàng hôn vàng ngoài biển',
+        caption: 'chúc sâu cát sang 2027 lúc nào cũng bình yên, ngủ ngon và cười thiệt nhiều nha',
+      },
+      {
+        id: 'cine-07-finale',
+        durationMs: 0,
+        kind: 'finale',
+        caption: 'hết phim rùi… giờ ra coi pháo hoa chung nha ✨',
       },
     ],
   },
@@ -226,8 +313,15 @@ export const storyData: StoryData = {
     titleBefore: 'sắp qua 2027 rùi nè',
     titleAfter: 'năm mới bình an nha sâu cát ✨',
     countdownTargetISO: '2027-01-01T00:00:00+07:00',
-    fireworksButton: 'thắp pháo hoa 2027 ✨',
-    fireworksAgainButton: 'thắp thêm nữa nè ✨',
+    grandShowButton: 'bắn màn pháo hoa lớn 🎇',
+    grandShowReplayButton: 'bắn lại màn lớn nữa nè 🎇',
+    fireworkStyles: [
+      { id: 'auto', label: 'tất cả ✨' },
+      { id: 'heart', label: 'trái tim ❤️' },
+      { id: 'willow', label: 'mưa vàng 🌾' },
+      { id: 'ring', label: 'vòng sao 🪐' },
+      { id: 'doublePop', label: 'đốt pháo 🎆' },
+    ],
     skyFireworkHint: 'chạm đâu trên bầu trời cũng bắn pháo hoa được á ✨',
     wishHeading: 'thả một điều ước nhỏ lên trời nha',
     wishPlaceholder: 'ước một điều thiệt đẹp cho 2027 nha...',

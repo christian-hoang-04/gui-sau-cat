@@ -32,6 +32,7 @@ class AmbientAudioEngine {
   private filterNode: BiquadFilterNode | null = null;
   private echoSend: GainNode | null = null;
   private loopTimer: number | null = null;
+  private showTimers: number[] = [];
   private chordIndex = 0;
   private playing = false;
 
@@ -131,12 +132,20 @@ class AmbientAudioEngine {
       window.clearInterval(this.loopTimer);
       this.loopTimer = null;
     }
+    this.clearShowTimers();
     if (this.ctx && this.masterGain) {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(Math.max(this.masterGain.gain.value, 0.0001), now);
       this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
     }
+  }
+
+  private clearShowTimers(): void {
+    for (const id of this.showTimers) {
+      window.clearTimeout(id);
+    }
+    this.showTimers = [];
   }
 
   private scheduleChord(): void {
@@ -277,6 +286,49 @@ class AmbientAudioEngine {
     osc.stop(now + 0.22);
 
     this.scheduleBell(1046.5, now + 0.05, 0.022, 1.1, true);
+  }
+
+  /**
+   * Choreographed soft muffled pops & high shimmer sparkles across the ~9s Grand Show.
+   * Tracks all timer IDs so `stop()` clears pending cues cleanly.
+   */
+  public playGrandFireworkShow(): void {
+    if (!this.playing || !this.ctx || !this.masterGain) return;
+    this.clearShowTimers();
+
+    const cueOffsetsMs = [
+      180, 520,
+      1650, 2120,
+      3450, 3920,
+      5350, 5880, 6420,
+      7250, 7600, 7920, 8250, 8600,
+    ];
+
+    cueOffsetsMs.forEach((delayMs, idx) => {
+      const id = window.setTimeout(() => {
+        if (!this.playing || !this.ctx || !this.masterGain) return;
+        const now = this.ctx.currentTime;
+
+        // Soft muffled warm low thump
+        const thump = this.ctx.createOscillator();
+        const thumpGain = this.ctx.createGain();
+        thump.type = 'sine';
+        thump.frequency.setValueAtTime(145 + (idx % 3) * 18, now);
+        thump.frequency.exponentialRampToValueAtTime(52, now + 0.24);
+        thumpGain.gain.setValueAtTime(0.0001, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.048, now + 0.016);
+        thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        thump.connect(thumpGain);
+        thumpGain.connect(this.masterGain);
+        thump.start(now);
+        thump.stop(now + 0.3);
+
+        // Shimmering high sparkle chime
+        const shimmerFreq = MUSIC_BOX_NOTES_HZ[(idx * 2 + 1) % MUSIC_BOX_NOTES_HZ.length] * (idx % 4 === 0 ? 1.5 : 1);
+        this.scheduleBell(shimmerFreq, now + 0.04, 0.022, 1.35, true);
+      }, delayMs);
+      this.showTimers.push(id);
+    });
   }
 }
 

@@ -5,6 +5,7 @@ import { ambientAudio } from './utils/ambientAudio';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { mountKeepsakeScene } from './scene/KeepsakeScene';
 import type {
+  FireworkStyle,
   KeepsakeSceneController,
   SceneFigureKind,
   ScenePhotoInput,
@@ -17,6 +18,7 @@ import { GentleApologyCard } from './components/GentleApologyCard';
 import { ActLetterEnvelope } from './components/ActLetterEnvelope';
 import { ActFinale } from './components/ActFinale';
 import { LightboxModal } from './components/LightboxModal';
+import { MemoryCinemaModal } from './components/MemoryCinemaModal';
 
 interface ScrollKnot {
   y: number;
@@ -127,12 +129,16 @@ export default function App() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [tone, setTone] = useState<'light' | 'twilight'>('light');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [cinemaOpen, setCinemaOpen] = useState(false);
+  const [activeFireworkStyle, setActiveFireworkStyle] = useState<FireworkStyle>('auto');
   const [feedCount, setFeedCount] = useState(0);
   const [activeSpeech, setActiveSpeech] = useState<string | null>(null);
   const [figureWhisper, setFigureWhisper] = useState<string | null>(null);
 
   const speechTimerRef = useRef<number | null>(null);
   const whisperTimerRef = useRef<number | null>(null);
+  const fireworkScrollTimerRef = useRef<number | null>(null);
+  const fireworkLaunchTimerRef = useRef<number | null>(null);
 
   const scenePhotos = useMemo<ScenePhotoInput[]>(
     () =>
@@ -218,6 +224,12 @@ export default function App() {
     return () => {
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
       if (whisperTimerRef.current) window.clearTimeout(whisperTimerRef.current);
+      if (fireworkScrollTimerRef.current) {
+        window.clearTimeout(fireworkScrollTimerRef.current);
+      }
+      if (fireworkLaunchTimerRef.current) {
+        window.clearTimeout(fireworkLaunchTimerRef.current);
+      }
       controller.dispose();
       controllerRef.current = null;
     };
@@ -301,15 +313,42 @@ export default function App() {
     });
   }, []);
 
-  const handleTriggerFireworks = useCallback((burstCount = 5) => {
+  const handleTriggerGrandShow = useCallback(() => {
+    ambientAudio.playGrandFireworkShow();
+    controllerRef.current?.triggerGrandShow();
+  }, []);
+
+  const handleSelectFireworkStyle = useCallback((style: FireworkStyle) => {
+    setActiveFireworkStyle(style);
+    controllerRef.current?.setSkyTapStyle(style);
     ambientAudio.playCelebrationChime();
-    controllerRef.current?.triggerFireworks(burstCount);
+    controllerRef.current?.triggerFireworks(2, style);
   }, []);
 
   const handleSpawnLantern = useCallback((label?: string) => {
     ambientAudio.playLanternChime();
     controllerRef.current?.spawnWishLantern(label);
   }, []);
+
+  const handleGoToFireworksFromCinema = useCallback(() => {
+    setCinemaOpen(false);
+    if (fireworkScrollTimerRef.current) {
+      window.clearTimeout(fireworkScrollTimerRef.current);
+    }
+    if (fireworkLaunchTimerRef.current) {
+      window.clearTimeout(fireworkLaunchTimerRef.current);
+    }
+    // Wait until modal cleanup unlocks body overflow before scrolling smoothly
+    fireworkScrollTimerRef.current = window.setTimeout(() => {
+      const target = document.getElementById('stage-finale');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+    fireworkLaunchTimerRef.current = window.setTimeout(() => {
+      handleTriggerGrandShow();
+    }, 680);
+  }, [handleTriggerGrandShow]);
 
   return (
     <div className="relative min-h-[100svh] w-full overflow-x-clip">
@@ -323,8 +362,10 @@ export default function App() {
       {/* Minimal Floating Top Bar */}
       <TopBar
         brandLabel={storyData.brandLabel}
+        cinemaLabel={storyData.cinemaNavLabel}
         isPlaying={audioPlaying}
         onToggleAudio={handleToggleAudio}
+        onOpenCinema={() => setCinemaOpen(true)}
         audioOffLabel={storyData.audioLabels.off}
         audioOnLabel={storyData.audioLabels.on}
         tone={tone}
@@ -352,7 +393,9 @@ export default function App() {
         <SweetHero
           title={storyData.hero.title}
           subtitle={storyData.hero.subtitle}
+          cinemaCta={storyData.hero.cinemaCta}
           scrollAriaLabel={storyData.hero.scrollAriaLabel}
+          onOpenCinema={() => setCinemaOpen(true)}
           onScrollNext={handleScrollToGallery}
         />
 
@@ -382,7 +425,9 @@ export default function App() {
 
         <ActFinale
           data={storyData.finale}
-          onTriggerFireworks={handleTriggerFireworks}
+          activeStyle={activeFireworkStyle}
+          onSelectFireworkStyle={handleSelectFireworkStyle}
+          onTriggerGrandShow={handleTriggerGrandShow}
           onSpawnLantern={handleSpawnLantern}
         />
       </main>
@@ -413,11 +458,25 @@ export default function App() {
         </AnimatePresence>
       </div>
 
+      {/* Accessible Photo Lightbox */}
       <LightboxModal
         photos={storyData.gallery.photos}
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
+      />
+
+      {/* Interactive 35mm Short Film Cinema Screen */}
+      <MemoryCinemaModal
+        isOpen={cinemaOpen}
+        scenes={storyData.cinema.scenes}
+        replayLabel={storyData.cinema.replayLabel}
+        toFireworksLabel={storyData.cinema.toFireworksLabel}
+        isAudioPlaying={audioPlaying}
+        onToggleAudio={handleToggleAudio}
+        onReactionSound={() => ambientAudio.playFigureSparkle()}
+        onClose={() => setCinemaOpen(false)}
+        onGoToFireworks={handleGoToFireworksFromCinema}
       />
     </div>
   );

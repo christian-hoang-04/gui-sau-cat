@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { PartyPopper, Send } from 'lucide-react';
+import { Send, Sparkles } from 'lucide-react';
 import type { LanternWish, StoryData } from '../data/storyData';
+import type { FireworkStyle } from '../scene/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
 interface ActFinaleProps {
   data: StoryData['finale'];
-  onTriggerFireworks: (burstCount?: number) => void;
+  activeStyle: FireworkStyle;
+  onSelectFireworkStyle: (style: FireworkStyle) => void;
+  onTriggerGrandShow: () => void;
   onSpawnLantern: (label?: string) => void;
 }
 
@@ -53,13 +56,14 @@ function loadSavedWishes(seeded: LanternWish[]): LanternWish[] {
 }
 
 /**
- * Clean midnight countdown, 3D fireworks trigger, and compact wish sky floating
- * over the real 3D paper sky lanterns & smiling crescent moon.
- * Zero eyebrow pills, zero filler copy.
+ * Clean midnight countdown, Interactive 3D Firework Show Director, and compact wish sky
+ * floating over the real 3D paper sky lanterns & smiling crescent moon.
  */
 export function ActFinale({
   data,
-  onTriggerFireworks,
+  activeStyle,
+  onSelectFireworkStyle,
+  onTriggerGrandShow,
   onSpawnLantern,
 }: ActFinaleProps) {
   const targetMs = useMemo(
@@ -84,11 +88,11 @@ export function ActFinale({
       if (next.reached && !autoCelebratedRef.current) {
         autoCelebratedRef.current = true;
         setCelebrated(true);
-        onTriggerFireworks(6);
+        onTriggerGrandShow();
       }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [targetMs, onTriggerFireworks]);
+  }, [targetMs, onTriggerGrandShow]);
 
   useEffect(() => {
     try {
@@ -98,9 +102,9 @@ export function ActFinale({
     }
   }, [wishes]);
 
-  const handleCelebrate = () => {
+  const handleGrandShow = () => {
     setCelebrated(true);
-    onTriggerFireworks(5);
+    onTriggerGrandShow();
   };
 
   const handleAddWish = (e: React.FormEvent) => {
@@ -169,23 +173,49 @@ export function ActFinale({
           </div>
         )}
 
-        {/* 3D Fireworks Trigger */}
+        {/* Primary Grand Finale 3D Firework Show Button */}
         <button
           type="button"
-          onClick={handleCelebrate}
-          className="pointer-events-auto mt-8 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-champagne/55 bg-gradient-to-b from-champagne/28 to-rosewax/22 px-7 py-3 text-sm font-medium text-champagne-bright shadow-[0_14px_38px_-12px_rgba(232,201,143,0.42)] backdrop-blur-md transition-all hover:scale-[1.03] hover:border-champagne active:scale-95"
+          onClick={handleGrandShow}
+          className="pointer-events-auto mt-8 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-champagne/60 bg-gradient-to-b from-champagne/30 to-rosewax/24 px-8 py-3 text-sm font-medium text-champagne-bright shadow-[0_14px_40px_-10px_rgba(232,201,143,0.48)] backdrop-blur-md transition-all hover:scale-[1.03] hover:border-champagne active:scale-95"
         >
-          <PartyPopper className="h-4 w-4" aria-hidden="true" />
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
           <span>
-            {celebrated ? data.fireworksAgainButton : data.fireworksButton}
+            {celebrated ? data.grandShowReplayButton : data.grandShowButton}
           </span>
         </button>
+
+        {/* Interactive Firework Shell Style Selector */}
+        <div
+          className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-2"
+          role="group"
+          aria-label="chọn kiểu pháo hoa"
+        >
+          {data.fireworkStyles.map((style) => {
+            const active = style.id === activeStyle;
+            return (
+              <button
+                key={style.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectFireworkStyle(style.id)}
+                className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 py-2 text-xs font-medium backdrop-blur-md transition-all active:scale-95 ${
+                  active
+                    ? 'border-champagne/65 bg-champagne/22 text-champagne-bright shadow-[0_0_20px_rgba(232,201,143,0.22)]'
+                    : 'border-ivory/18 bg-[#12172A]/48 text-ivory-muted hover:border-champagne/40 hover:text-ivory'
+                }`}
+              >
+                {style.label}
+              </button>
+            );
+          })}
+        </div>
 
         <p className="mt-3 font-letter text-xs italic text-ivory-muted/80">
           {data.skyFireworkHint}
         </p>
 
-        <div className="h-12 sm:h-16" aria-hidden="true" />
+        <div className="h-10 sm:h-14" aria-hidden="true" />
 
         {/* Compact Sky-Lantern Wish Bar */}
         <div className="pointer-events-auto w-full max-w-md">
