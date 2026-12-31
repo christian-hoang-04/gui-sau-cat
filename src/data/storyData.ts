@@ -31,40 +31,15 @@ export interface LanternWish {
   createdAt: string;
 }
 
-export interface CinemaSceneItem {
-  id: string;
-  durationMs: number;
-  kind: 'title' | 'single' | 'diptych' | 'finale';
-  src?: string;
-  alt?: string;
-  compact?: boolean;
-  /** Second photo for diptych scenes */
-  srcB?: string;
-  altB?: string;
-  caption: string;
-  title?: string;
-}
-
 export interface StoryData {
   brandLabel: string;
-  cinemaNavLabel: string;
-  audioLabels: {
-    off: string;
-    on: string;
-  };
   hero: {
     title: string;
     subtitle: string;
-    cinemaCta: string;
     scrollAriaLabel: string;
   };
   gallery: {
     photos: GalleryPhoto[];
-  };
-  cinema: {
-    scenes: CinemaSceneItem[];
-    replayLabel: string;
-    toFireworksLabel: string;
   };
   caterpillar: {
     title: string;
@@ -75,7 +50,6 @@ export interface StoryData {
   friendlyBreak: {
     quote: string;
     line: string;
-    cinemaButton: string;
   };
   letter: {
     envelopeRecipient: string;
@@ -117,15 +91,9 @@ const BASE = import.meta.env.BASE_URL;
  */
 export const storyData: StoryData = {
   brandLabel: 'gửi sâu cát',
-  cinemaNavLabel: 'phim nhỏ',
-  audioLabels: {
-    off: 'mở nhạc nhỏ',
-    on: 'đang phát',
-  },
   hero: {
     title: 'gửi sâu cát,',
     subtitle: 'cuối năm rùi, làm góc nhỏ này chúc Tâm năm mới vui vẻ nha 🥺',
-    cinemaCta: 'xem cuốn phim nhỏ 🎬',
     scrollAriaLabel: 'kéo xuống xem tiếp',
   },
   gallery: {
@@ -175,61 +143,6 @@ export const storyData: StoryData = {
       },
     ],
   },
-  cinema: {
-    replayLabel: 'xem lại',
-    toFireworksLabel: 'ra coi pháo hoa 🎇',
-    scenes: [
-      {
-        id: 'cine-01-title',
-        durationMs: 4000,
-        kind: 'title',
-        title: 'cuốn phim nhỏ',
-        caption: 'gửi sâu cát',
-      },
-      {
-        id: 'cine-02-hero',
-        durationMs: 5500,
-        kind: 'single',
-        src: `${BASE}images/hero.jpg`,
-        alt: 'sâu cát cầm điện thoại bên ly matcha dâu',
-        caption: 'cuối năm rùi, chúc sâu cát luôn vui vẻ nha 🥺',
-      },
-      {
-        id: 'cine-03-satin',
-        durationMs: 5500,
-        kind: 'single',
-        src: `${BASE}images/champagne-satin.jpg`,
-        alt: 'chân dung áo satin màu champagne cạnh chiếc bánh kem nhỏ hình hoa hồng',
-        caption: 'bánh xinh mà người còn xinh hơn nữa mò',
-      },
-      {
-        id: 'cine-04-diptych',
-        durationMs: 6000,
-        kind: 'diptych',
-        src: `${BASE}images/smile-01.jpg`,
-        alt: 'cận cảnh trái dâu đỏ trên chiếc nĩa hồng',
-        srcB: `${BASE}images/smile-02.jpg`,
-        altB: 'bàn tay với bộ móng đầu vàng nhỏ xinh',
-        compact: true,
-        caption: 'mấy tấm hình nhỏ xíu mà nhìn cười hoài á 🍓',
-      },
-      {
-        id: 'cine-05-cat',
-        durationMs: 6000,
-        kind: 'single',
-        src: `${BASE}images/smile-03.jpg`,
-        alt: 'chú mèo mắt tròn ôm củ khoai lang nướng',
-        compact: true,
-        caption: 'chúc Tâm qua 2027 luôn khoẻ, ngủ ngon và cười thật tươi nha ✨',
-      },
-      {
-        id: 'cine-06-finale',
-        durationMs: 0,
-        kind: 'finale',
-        caption: 'hết phim rùi… giờ ra coi pháo hoa chung nha ✨',
-      },
-    ],
-  },
   caterpillar: {
     title: 'góc nhỏ của sâu cát',
     feedButton: 'cho sâu cát ăn dâu 🍓',
@@ -262,7 +175,6 @@ export const storyData: StoryData = {
   friendlyBreak: {
     quote: '“Game là dễ · k nhận gì chỉ nhận bạn xịn”',
     line: 'chúc sâu cát năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
-    cinemaButton: 'xem cuốn phim nhỏ 🎬',
   },
   letter: {
     envelopeRecipient: 'gửi Tâm',

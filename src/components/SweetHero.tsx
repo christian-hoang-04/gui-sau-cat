@@ -1,25 +1,20 @@
 import { motion } from 'framer-motion';
-import { ChevronDown, Film } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 interface SweetHeroProps {
   title: string;
   subtitle: string;
-  cinemaCta: string;
   scrollAriaLabel: string;
-  onOpenCinema: () => void;
   onScrollNext: () => void;
 }
 
 /**
  * Quiet, uncluttered gallery opening over the sunlit 3D sky, smiling sun & drifting petals.
- * ZERO eyebrow pills — pure editorial typography and generous open space.
  */
 export function SweetHero({
   title,
   subtitle,
-  cinemaCta,
   scrollAriaLabel,
-  onOpenCinema,
   onScrollNext,
 }: SweetHeroProps) {
   return (
@@ -59,19 +54,6 @@ export function SweetHero({
         >
           {subtitle}
         </motion.p>
-
-        {/* Quiet warm invitation to watch the 35mm short film */}
-        <motion.button
-          type="button"
-          onClick={onOpenCinema}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.42 }}
-          className="pointer-events-auto mt-7 inline-flex min-h-[46px] items-center gap-2 rounded-full border border-rosewax/30 bg-[#FFF9F2]/75 px-5 py-2.5 text-sm font-medium text-rosewax-dark shadow-[0_10px_28px_-12px_rgba(169,79,98,0.28)] backdrop-blur-md transition-all hover:scale-[1.03] hover:border-rosewax/55 hover:bg-[#FFF9F2]/95 active:scale-95"
-        >
-          <Film className="h-4 w-4" aria-hidden="true" />
-          <span>{cinemaCta}</span>
-        </motion.button>
       </div>
 
       {/* Quiet minimal scroll arrow */}

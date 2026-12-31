@@ -1,22 +1,14 @@
 import { motion } from 'framer-motion';
-import { Film } from 'lucide-react';
 
 interface FriendlyBreakCardProps {
   quote: string;
   line: string;
-  cinemaButton: string;
-  onOpenCinema: () => void;
 }
 
 /**
  * Cheerful, breezy, zero-baggage smile card floating at `#stage-smile-back`.
  */
-export function FriendlyBreakCard({
-  quote,
-  line,
-  cinemaButton,
-  onOpenCinema,
-}: FriendlyBreakCardProps) {
+export function FriendlyBreakCard({ quote, line }: FriendlyBreakCardProps) {
   return (
     <section
       id="stage-smile-back"
@@ -38,15 +30,6 @@ export function FriendlyBreakCard({
         <p className="max-w-sm font-letter text-[0.98rem] leading-relaxed text-ivory/92">
           {line}
         </p>
-
-        <button
-          type="button"
-          onClick={onOpenCinema}
-          className="mt-6 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-champagne/40 bg-champagne/14 px-5 py-2.5 text-sm font-medium text-champagne-bright backdrop-blur-md transition-all hover:scale-[1.03] hover:border-champagne/65 hover:bg-champagne/22 active:scale-95"
-        >
-          <Film className="h-4 w-4" aria-hidden="true" />
-          <span>{cinemaButton}</span>
-        </button>
       </motion.div>
     </section>
   );

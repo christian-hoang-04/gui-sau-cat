@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { storyData } from './data/storyData';
-import { ambientAudio } from './utils/ambientAudio';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { mountKeepsakeScene } from './scene/KeepsakeScene';
 import type {
@@ -18,7 +17,6 @@ import { FriendlyBreakCard } from './components/FriendlyBreakCard';
 import { ActLetterEnvelope } from './components/ActLetterEnvelope';
 import { ActFinale } from './components/ActFinale';
 import { LightboxModal } from './components/LightboxModal';
-import { MemoryCinemaModal } from './components/MemoryCinemaModal';
 
 interface ScrollKnot {
   y: number;
@@ -126,10 +124,8 @@ export default function App() {
   const threadFillRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
 
-  const [audioPlaying, setAudioPlaying] = useState(false);
   const [tone, setTone] = useState<'light' | 'twilight'>('light');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [cinemaOpen, setCinemaOpen] = useState(false);
   const [activeFireworkStyle, setActiveFireworkStyle] = useState<FireworkStyle>('auto');
   const [feedCount, setFeedCount] = useState(0);
   const [activeSpeech, setActiveSpeech] = useState<string | null>(null);
@@ -137,8 +133,6 @@ export default function App() {
 
   const speechTimerRef = useRef<number | null>(null);
   const whisperTimerRef = useRef<number | null>(null);
-  const fireworkScrollTimerRef = useRef<number | null>(null);
-  const fireworkLaunchTimerRef = useRef<number | null>(null);
 
   const scenePhotos = useMemo<ScenePhotoInput[]>(
     () =>
@@ -158,7 +152,6 @@ export default function App() {
       setActiveSpeech(lines[(next - 1) % lines.length]);
       return next;
     });
-    ambientAudio.playFeedChime();
     if (speechTimerRef.current) {
       window.clearTimeout(speechTimerRef.current);
     }
@@ -168,7 +161,6 @@ export default function App() {
   }, []);
 
   const handleFigureTap = useCallback((kind: SceneFigureKind) => {
-    ambientAudio.playFigureSparkle();
     const message = storyData.figureWhispers[kind];
     if (message) {
       setFigureWhisper(message);
@@ -185,10 +177,6 @@ export default function App() {
         block: 'center',
       });
     }
-  }, []);
-
-  const handleSkyFireworkTap = useCallback(() => {
-    ambientAudio.playFireworkPop();
   }, []);
 
   const handleFeedButton = useCallback(() => {
@@ -208,7 +196,6 @@ export default function App() {
         onSelectPhoto: (index) => setLightboxIndex(index),
         onCaterpillarTap: () => triggerCaterpillarReaction(),
         onFigureTap: (kind) => handleFigureTap(kind),
-        onSkyFireworkTap: () => handleSkyFireworkTap(),
       },
     });
     controllerRef.current = controller;
@@ -224,22 +211,10 @@ export default function App() {
     return () => {
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
       if (whisperTimerRef.current) window.clearTimeout(whisperTimerRef.current);
-      if (fireworkScrollTimerRef.current) {
-        window.clearTimeout(fireworkScrollTimerRef.current);
-      }
-      if (fireworkLaunchTimerRef.current) {
-        window.clearTimeout(fireworkLaunchTimerRef.current);
-      }
       controller.dispose();
       controllerRef.current = null;
     };
-  }, [
-    scenePhotos,
-    reducedMotion,
-    triggerCaterpillarReaction,
-    handleFigureTap,
-    handleSkyFireworkTap,
-  ]);
+  }, [scenePhotos, reducedMotion, triggerCaterpillarReaction, handleFigureTap]);
 
   // Pixel-perfect piecewise DOM-to-3D scroll sync recomputed on resize & fonts.ready
   useEffect(() => {
@@ -297,11 +272,6 @@ export default function App() {
     };
   }, []);
 
-  const handleToggleAudio = useCallback(async () => {
-    const playing = await ambientAudio.toggle();
-    setAudioPlaying(playing);
-  }, []);
-
   const handleScrollTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -314,41 +284,18 @@ export default function App() {
   }, []);
 
   const handleTriggerGrandShow = useCallback(() => {
-    ambientAudio.playGrandFireworkShow();
     controllerRef.current?.triggerGrandShow();
   }, []);
 
   const handleSelectFireworkStyle = useCallback((style: FireworkStyle) => {
     setActiveFireworkStyle(style);
     controllerRef.current?.setSkyTapStyle(style);
-    ambientAudio.playCelebrationChime();
     controllerRef.current?.triggerFireworks(2, style);
   }, []);
 
   const handleSpawnLantern = useCallback((label?: string) => {
-    ambientAudio.playLanternChime();
     controllerRef.current?.spawnWishLantern(label);
   }, []);
-
-  const handleGoToFireworksFromCinema = useCallback(() => {
-    setCinemaOpen(false);
-    if (fireworkScrollTimerRef.current) {
-      window.clearTimeout(fireworkScrollTimerRef.current);
-    }
-    if (fireworkLaunchTimerRef.current) {
-      window.clearTimeout(fireworkLaunchTimerRef.current);
-    }
-    // Wait until modal cleanup unlocks body overflow before scrolling smoothly
-    fireworkScrollTimerRef.current = window.setTimeout(() => {
-      const target = document.getElementById('stage-finale');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 80);
-    fireworkLaunchTimerRef.current = window.setTimeout(() => {
-      handleTriggerGrandShow();
-    }, 680);
-  }, [handleTriggerGrandShow]);
 
   return (
     <div className="relative min-h-[100svh] w-full overflow-x-clip">
@@ -362,12 +309,6 @@ export default function App() {
       {/* Minimal Floating Top Bar */}
       <TopBar
         brandLabel={storyData.brandLabel}
-        cinemaLabel={storyData.cinemaNavLabel}
-        isPlaying={audioPlaying}
-        onToggleAudio={handleToggleAudio}
-        onOpenCinema={() => setCinemaOpen(true)}
-        audioOffLabel={storyData.audioLabels.off}
-        audioOnLabel={storyData.audioLabels.on}
         tone={tone}
         onBrandClick={handleScrollTop}
       />
@@ -393,9 +334,7 @@ export default function App() {
         <SweetHero
           title={storyData.hero.title}
           subtitle={storyData.hero.subtitle}
-          cinemaCta={storyData.hero.cinemaCta}
           scrollAriaLabel={storyData.hero.scrollAriaLabel}
-          onOpenCinema={() => setCinemaOpen(true)}
           onScrollNext={handleScrollToGallery}
         />
 
@@ -416,14 +355,9 @@ export default function App() {
         <FriendlyBreakCard
           quote={storyData.friendlyBreak.quote}
           line={storyData.friendlyBreak.line}
-          cinemaButton={storyData.friendlyBreak.cinemaButton}
-          onOpenCinema={() => setCinemaOpen(true)}
         />
 
-        <ActLetterEnvelope
-          letter={storyData.letter}
-          onSealBreak={() => ambientAudio.playSealChime()}
-        />
+        <ActLetterEnvelope letter={storyData.letter} />
 
         <ActFinale
           data={storyData.finale}
@@ -466,19 +400,6 @@ export default function App() {
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
-      />
-
-      {/* Interactive 35mm Short Film Cinema Screen */}
-      <MemoryCinemaModal
-        isOpen={cinemaOpen}
-        scenes={storyData.cinema.scenes}
-        replayLabel={storyData.cinema.replayLabel}
-        toFireworksLabel={storyData.cinema.toFireworksLabel}
-        isAudioPlaying={audioPlaying}
-        onToggleAudio={handleToggleAudio}
-        onReactionSound={() => ambientAudio.playFigureSparkle()}
-        onClose={() => setCinemaOpen(false)}
-        onGoToFireworks={handleGoToFireworksFromCinema}
       />
     </div>
   );
