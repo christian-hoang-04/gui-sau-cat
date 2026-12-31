@@ -71,12 +71,19 @@ export interface StoryData {
     psTrigger: string;
     psText: string;
   };
+  figureWhispers: {
+    sunCharm: string;
+    matchaCup: string;
+    moonCharm: string;
+    envelopeCharm: string;
+  };
   finale: {
     titleBefore: string;
     titleAfter: string;
     countdownTargetISO: string;
     fireworksButton: string;
     fireworksAgainButton: string;
+    skyFireworkHint: string;
     wishHeading: string;
     wishPlaceholder: string;
     wishSubmitLabel: string;
@@ -209,12 +216,19 @@ export const storyData: StoryData = {
     psTrigger: 'mở dòng nhỏ xíu này nè',
     psText: 'bữa nào rảnh đi uống matcha dâu chung nha, năm mới bình an nghen Tâm 🥺',
   },
+  figureWhispers: {
+    sunCharm: 'cười xinh như nắng nè ☀️',
+    matchaCup: 'bữa nào uống matcha dâu chung nha 🍓',
+    moonCharm: 'tối nay ngủ ngon nha sâu cát 🌙',
+    envelopeCharm: 'mở thư coi nè 💌',
+  },
   finale: {
     titleBefore: 'sắp qua 2027 rùi nè',
     titleAfter: 'năm mới bình an nha sâu cát ✨',
     countdownTargetISO: '2027-01-01T00:00:00+07:00',
     fireworksButton: 'thắp pháo hoa 2027 ✨',
     fireworksAgainButton: 'thắp thêm nữa nè ✨',
+    skyFireworkHint: 'chạm đâu trên bầu trời cũng bắn pháo hoa được á ✨',
     wishHeading: 'thả một điều ước nhỏ lên trời nha',
     wishPlaceholder: 'ước một điều thiệt đẹp cho 2027 nha...',
     wishSubmitLabel: 'thả đèn',

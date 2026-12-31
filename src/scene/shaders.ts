@@ -347,7 +347,7 @@ export function createWishLabelTexture(label: string): THREE.CanvasTexture {
       ctx.fillStyle = '#522416';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = 'italic 600 28px Georgia, "Times New Roman", serif';
+      ctx.font = 'italic 600 26px "Lora", Georgia, "Times New Roman", serif';
       ctx.fillText(trimmed, canvas.width * 0.5, canvas.height * 0.54);
       ctx.font = '20px Georgia, serif';
       ctx.fillText('✦', canvas.width * 0.5, canvas.height * 0.36);
@@ -357,4 +357,187 @@ export function createWishLabelTexture(label: string): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Procedural Warm Pastel-Gold Studio Equirectangular Environment via PMREMGenerator.
+ * Gives brushed rose-gold frames, clearcoat clay `sâu cát`, iced glass matcha cup,
+ * lacquered red strawberries, smiling sun/moon, and wax seal boutique-studio specular sheen.
+ * Disposes source texture and PMREMGenerator immediately after baking; caller disposes returned RT.
+ */
+export function createWarmStudioEnvironment(
+  renderer: THREE.WebGLRenderer
+): THREE.WebGLRenderTarget {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    // Base vertical studio gradient: warm sunlit ceiling -> peach horizon -> soft linen floor bounce
+    const bg = ctx.createLinearGradient(0, 0, 0, 256);
+    bg.addColorStop(0.0, '#FFFDF7');
+    bg.addColorStop(0.32, '#FCECD6');
+    bg.addColorStop(0.54, '#F7DAC4');
+    bg.addColorStop(0.75, '#E4CCB8');
+    bg.addColorStop(1.0, '#BDA492');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Overhead crisp warm-white studio softbox for ceramic & clearcoat catchlights
+    const topSoftbox = ctx.createRadialGradient(256, 36, 8, 256, 36, 130);
+    topSoftbox.addColorStop(0.0, 'rgba(255, 255, 252, 0.98)');
+    topSoftbox.addColorStop(0.45, 'rgba(255, 248, 232, 0.65)');
+    topSoftbox.addColorStop(1.0, 'rgba(255, 245, 224, 0.0)');
+    ctx.fillStyle = topSoftbox;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Key warm champagne-gold fill panel (right-front)
+    const keyPanel = ctx.createRadialGradient(365, 96, 10, 365, 96, 110);
+    keyPanel.addColorStop(0.0, 'rgba(255, 242, 214, 0.92)');
+    keyPanel.addColorStop(0.55, 'rgba(252, 224, 182, 0.42)');
+    keyPanel.addColorStop(1.0, 'rgba(252, 224, 182, 0.0)');
+    ctx.fillStyle = keyPanel;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Delicate blush-rose rim softbox panel (left)
+    const blushPanel = ctx.createRadialGradient(128, 108, 10, 128, 108, 105);
+    blushPanel.addColorStop(0.0, 'rgba(255, 224, 232, 0.85)');
+    blushPanel.addColorStop(0.55, 'rgba(248, 198, 212, 0.36)');
+    blushPanel.addColorStop(1.0, 'rgba(248, 198, 212, 0.0)');
+    ctx.fillStyle = blushPanel;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Subtle specular pearl ribbon along horizon for brushed rose-gold bevel sheen
+    const ribbon = ctx.createLinearGradient(0, 112, 0, 148);
+    ribbon.addColorStop(0.0, 'rgba(255, 252, 245, 0.0)');
+    ribbon.addColorStop(0.5, 'rgba(255, 250, 240, 0.45)');
+    ribbon.addColorStop(1.0, 'rgba(255, 252, 245, 0.0)');
+    ctx.fillStyle = ribbon;
+    ctx.fillRect(0, 112, 512, 36);
+  }
+
+  const equirectTex = new THREE.CanvasTexture(canvas);
+  equirectTex.mapping = THREE.EquirectangularReflectionMapping;
+  equirectTex.colorSpace = THREE.SRGBColorSpace;
+  equirectTex.needsUpdate = true;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envRT = pmrem.fromEquirectangular(equirectTex);
+
+  // Immediately dispose temporary source texture and generator
+  equirectTex.dispose();
+  pmrem.dispose();
+
+  return envRT;
+}
+
+/**
+ * Delicate translucent warm-cream hanging paper wish tag texture for rising 3D sky lanterns.
+ * Vietnamese-safe font stack, soft rounded glow edge, warm ink & gold hairline trim.
+ */
+export function createHangingWishTagTexture(label: string): {
+  texture: THREE.CanvasTexture;
+  aspect: number;
+} {
+  const width = 512;
+  const height = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, width, height);
+
+    const padX = 28;
+    const padY = 26;
+    const cardW = width - padX * 2;
+    const cardH = height - padY * 2;
+    const radius = 26;
+
+    const traceRoundedRect = (x: number, y: number, w: number, h: number, r: number): void => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+
+    // Soft warm candlelight outer glow around the hanging tag
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 212, 146, 0.72)';
+    ctx.shadowBlur = 22;
+    traceRoundedRect(padX, padY, cardW, cardH, radius);
+    const paperGrad = ctx.createLinearGradient(0, padY, 0, padY + cardH);
+    paperGrad.addColorStop(0.0, 'rgba(255, 250, 238, 0.94)');
+    paperGrad.addColorStop(1.0, 'rgba(252, 238, 214, 0.90)');
+    ctx.fillStyle = paperGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle champagne-gold inner hairline border
+    traceRoundedRect(padX + 9, padY + 9, cardW - 18, cardH - 18, radius - 7);
+    ctx.strokeStyle = 'rgba(214, 166, 112, 0.58)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Tiny golden ribbon eyelet dot at top center
+    ctx.beginPath();
+    ctx.arc(width * 0.5, padY + 18, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#D9A76E';
+    ctx.fill();
+
+    // Wrap Vietnamese wish text gracefully across up to 2 centered lines
+    const clean = label.trim().slice(0, 56);
+    ctx.fillStyle = '#532F22';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'italic 500 28px "Be Vietnam Pro", "Lora", Georgia, system-ui, sans-serif';
+
+    const maxLineW = cardW - 56;
+    const words = clean.split(/\s+/);
+    const lines: string[] = [];
+    let currentLine = '';
+
+    for (const word of words) {
+      const candidate = currentLine ? `${currentLine} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxLineW || !currentLine) {
+        currentLine = candidate;
+      } else if (lines.length === 0) {
+        lines.push(currentLine);
+        currentLine = word;
+      } else {
+        let trimmed = currentLine;
+        while (trimmed.length > 1 && ctx.measureText(`${trimmed}…`).width > maxLineW) {
+          trimmed = trimmed.slice(0, -1).trimEnd();
+        }
+        lines.push(`${trimmed}…`);
+        currentLine = '';
+        break;
+      }
+    }
+    if (currentLine && lines.length < 2) {
+      lines.push(currentLine);
+    }
+
+    const displayLines = lines.slice(0, 2);
+    const lineSpacing = 38;
+    const startY = padY + cardH * 0.54 - ((displayLines.length - 1) * lineSpacing) * 0.5;
+    for (let i = 0; i < displayLines.length; i++) {
+      ctx.fillText(displayLines[i], width * 0.5, startY + i * lineSpacing, maxLineW);
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return { texture, aspect: width / height };
 }

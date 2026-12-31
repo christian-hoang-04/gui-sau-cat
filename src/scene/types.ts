@@ -1,3 +1,5 @@
+export type SceneFigureKind = 'matchaCup' | 'sunCharm' | 'moonCharm' | 'envelopeCharm';
+
 export interface ScenePhotoInput {
   id: string;
   src: string;
@@ -8,6 +10,8 @@ export interface ScenePhotoInput {
 export interface SceneCallbacks {
   onSelectPhoto?: (index: number) => void;
   onCaterpillarTap?: () => void;
+  onFigureTap?: (kind: SceneFigureKind) => void;
+  onSkyFireworkTap?: () => void;
 }
 
 export interface KeepsakeSceneOptions {

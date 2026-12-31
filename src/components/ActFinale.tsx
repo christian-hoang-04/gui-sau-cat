@@ -181,6 +181,10 @@ export function ActFinale({
           </span>
         </button>
 
+        <p className="mt-3 font-letter text-xs italic text-ivory-muted/80">
+          {data.skyFireworkHint}
+        </p>
+
         <div className="h-12 sm:h-16" aria-hidden="true" />
 
         {/* Compact Sky-Lantern Wish Bar */}

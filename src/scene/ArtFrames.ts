@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import type { ScenePhotoInput } from './types';
-import { createLinenPaperTexture } from './shaders';
+import { createLinenPaperTexture, createSoftGlowTexture } from './shaders';
 
 interface FrameItem {
   group: THREE.Group;
   innerPivot: THREE.Group;
   hitMesh: THREE.Mesh;
+  rimGlowMat: THREE.SpriteMaterial;
   photoIndex: number;
   baseY: number;
   desktopX: number;
@@ -67,7 +68,20 @@ export function createArtFrames(
   const textures: THREE.Texture[] = [];
 
   const linenTexture = createLinenPaperTexture(256);
-  textures.push(linenTexture);
+  const rimGlowTex = createSoftGlowTexture(128);
+  textures.push(linenTexture, rimGlowTex);
+
+  const cornerPinGeo = new THREE.SphereGeometry(0.024, 14, 10);
+  geometries.push(cornerPinGeo);
+
+  const cornerPinMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#F2D4A7'),
+    roughness: 0.18,
+    metalness: 0.88,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.14,
+  });
+  materials.push(cornerPinMat);
 
   const linenMat = new THREE.MeshStandardMaterial({
     map: linenTexture,
@@ -195,6 +209,34 @@ export function createArtFrames(
     rightBar.position.set(totalW * 0.5 + bezelThickness * 0.5, 0, 0.006);
     innerPivot.add(rightBar);
 
+    // 2b. Delicate tiny brushed-gold corner jewel pins at all 4 frame corners
+    const pinX = totalW * 0.5 + bezelThickness * 0.5;
+    const pinY = totalH * 0.5 + bezelThickness * 0.5;
+    const pinZ = frameDepth * 0.52;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        const pin = new THREE.Mesh(cornerPinGeo, cornerPinMat);
+        pin.position.set(sx * pinX, sy * pinY, pinZ);
+        pin.scale.set(1.0, 1.0, 0.58);
+        innerPivot.add(pin);
+      }
+    }
+
+    // 2c. Soft warm translucent rim glow sprite behind frame (blooms when in center spotlight)
+    const rimGlowMat = new THREE.SpriteMaterial({
+      map: rimGlowTex,
+      color: new THREE.Color('#FFE4B8'),
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    materials.push(rimGlowMat);
+    const rimGlowSprite = new THREE.Sprite(rimGlowMat);
+    rimGlowSprite.position.set(0, 0, -0.18);
+    rimGlowSprite.scale.set(outerW * 1.55, outerH * 1.52, 1);
+    innerPivot.add(rimGlowSprite);
+
     // 3. Recessed inner mat lip
     const lipGeo = new THREE.BoxGeometry(photoW + 0.042, photoH + 0.042, 0.02);
     geometries.push(lipGeo);
@@ -287,6 +329,7 @@ export function createArtFrames(
       group: frameGroup,
       innerPivot,
       hitMesh,
+      rimGlowMat,
       photoIndex: i,
       baseY,
       desktopX,
@@ -448,6 +491,12 @@ export function createArtFrames(
       // Smooth center-focus glide as the camera scrolls past each photo on the curved arc
       const distY = Math.abs(cameraY - f.baseY);
       const focus = Math.exp(-distY * distY * 0.28);
+
+      // Soft warm translucent rim glow blooms when frame enters center spotlight (focus > 0.55)
+      const spotlightGlow = THREE.MathUtils.smoothstep(focus, 0.55, 0.92);
+      const glowTargetOpacity =
+        (spotlightGlow * 0.46 + f.hoverAmount * 0.16 + Math.sin(f.pulseAmount * Math.PI) * 0.18) * vis;
+      f.rimGlowMat.opacity = THREE.MathUtils.lerp(f.rimGlowMat.opacity, glowTargetOpacity, damp);
 
       const rawTargetX = THREE.MathUtils.lerp(f.desktopX, f.mobileX, layoutMobileBlend);
       // Gently pull the focused frame slightly toward center stage while neighbors flank gracefully

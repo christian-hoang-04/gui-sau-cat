@@ -3,9 +3,10 @@ import type {
   KeepsakeSceneController,
   KeepsakeSceneOptions,
   SceneCallbacks,
+  SceneFigureKind,
   ScenePhotoInput,
 } from './types';
-import { createPainterlySkyDome } from './shaders';
+import { createPainterlySkyDome, createWarmStudioEnvironment } from './shaders';
 import { createArtFrames } from './ArtFrames';
 import { createCaterpillarIsland } from './CaterpillarIsland';
 import { createSculptedFigures, type SculptedFigureKind } from './Figures';
@@ -13,6 +14,7 @@ import { createAtmosphere } from './Atmosphere';
 import { createLanternsAndFireworks } from './LanternsAndFireworks';
 
 export type {
+  SceneFigureKind,
   ScenePhotoInput,
   SceneCallbacks,
   KeepsakeSceneOptions,
@@ -85,6 +87,11 @@ export function mountKeepsakeScene(
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
+
+  // Procedural boutique-studio warm pastel-gold PMREM environment reflections
+  const studioEnvRT = createWarmStudioEnvironment(renderer);
+  scene.environment = studioEnvRT.texture;
+  scene.environmentIntensity = 0.85;
 
   const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 180);
   camera.position.set(0, CAMERA_Y_KNOTS[0][1], 7.4);
@@ -264,7 +271,8 @@ export function mountKeepsakeScene(
       artFrames.setHoveredIndex(null);
       caterpillarIsland.setHovered(false);
       sculptedFigures.setHoveredFigure(null);
-      canvas.style.cursor = 'default';
+      // Show subtle pointer cue over the interactive midnight sky when tap-fireworks are active
+      canvas.style.cursor = currentScroll >= 0.78 ? 'pointer' : 'default';
     }
   }
 
@@ -299,6 +307,16 @@ export function mountKeepsakeScene(
       callbacks?.onCaterpillarTap?.();
     } else if (hit?.type === 'figure') {
       sculptedFigures.triggerFigureTap(hit.kind);
+      callbacks?.onFigureTap?.(hit.kind);
+    } else if (currentScroll >= 0.78) {
+      // Tap anywhere in empty midnight sky -> volumetric 3D firework bloom right at tap point!
+      lanternsAndFireworks.triggerFireworkAtNdc(
+        pointerNdc.x,
+        pointerNdc.y,
+        camera,
+        reducedMotion
+      );
+      callbacks?.onSkyFireworkTap?.();
     }
   }
 
@@ -383,6 +401,9 @@ export function mountKeepsakeScene(
 
     warmBounceLight.position.set(camX, camY - 1.2, 1.5);
     warmBounceLight.intensity = wNight * 1.55;
+
+    // Gently dial studio environment reflections from sunlit sheen (0.85) to candlelit velvet (0.62)
+    scene.environmentIntensity = THREE.MathUtils.lerp(0.85, 0.62, wNight);
 
     // Update all 3D subsystems
     artFrames.update(
@@ -491,6 +512,8 @@ export function mountKeepsakeScene(
       atmosphere.dispose();
       lanternsAndFireworks.dispose();
 
+      scene.environment = null;
+      studioEnvRT.dispose();
       scene.clear();
       renderer.dispose();
 

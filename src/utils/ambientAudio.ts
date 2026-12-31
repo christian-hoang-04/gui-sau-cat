@@ -1,9 +1,9 @@
 /**
- * Pure Web Audio API ambient soundscape & micro-chimes.
+ * Pure Web Audio API ambient soundscape & tactile micro-chimes.
  * - Strictly opt-in on user gesture (never autoplays).
- * - Warm music-box / soft pad chord progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7.
- * - Zero external MP3 dependencies.
- * - Graceful `AudioContext.resume()` for mobile iOS Safari.
+ * - Warm Rhodes / music-box chord progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7.
+ * - Subtle low-feedback warm delay echo for dreamy studio ambience.
+ * - Zero external MP3 dependencies; graceful `AudioContext.resume()` for iOS Safari.
  */
 
 const CHORD_PROGRESSION_HZ: number[][] = [
@@ -30,6 +30,7 @@ class AmbientAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private filterNode: BiquadFilterNode | null = null;
+  private echoSend: GainNode | null = null;
   private loopTimer: number | null = null;
   private chordIndex = 0;
   private playing = false;
@@ -46,13 +47,36 @@ class AmbientAudioEngine {
 
       this.filterNode = this.ctx.createBiquadFilter();
       this.filterNode.type = 'lowpass';
-      this.filterNode.frequency.value = 920;
-      this.filterNode.Q.value = 0.7;
+      this.filterNode.frequency.value = 960;
+      this.filterNode.Q.value = 0.65;
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.0001;
 
+      // Dreamy low-feedback warm delay echo (music-box & soft Rhodes bloom)
+      this.echoSend = this.ctx.createGain();
+      this.echoSend.gain.value = 0.28;
+
+      const delayNode = this.ctx.createDelay(1.0);
+      delayNode.delayTime.value = 0.36;
+
+      const feedbackGain = this.ctx.createGain();
+      feedbackGain.gain.value = 0.26;
+
+      const echoFilter = this.ctx.createBiquadFilter();
+      echoFilter.type = 'lowpass';
+      echoFilter.frequency.value = 1450;
+
+      // Dry path
       this.filterNode.connect(this.masterGain);
+
+      // Wet echo loop
+      this.echoSend.connect(delayNode);
+      delayNode.connect(echoFilter);
+      echoFilter.connect(this.masterGain);
+      echoFilter.connect(feedbackGain);
+      feedbackGain.connect(delayNode);
+
       this.masterGain.connect(this.ctx.destination);
     }
     return this.ctx;
@@ -124,16 +148,15 @@ class AmbientAudioEngine {
     const chord = CHORD_PROGRESSION_HZ[this.chordIndex % CHORD_PROGRESSION_HZ.length];
     this.chordIndex += 1;
 
-    // Warm soft pad voices
+    // Warm Rhodes-like soft pad voices
     chord.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = idx === 0 ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(freq, now);
-      // Slight gentle detune for warm analog sheen
       osc.detune.setValueAtTime((idx - 2) * 3.5, now);
 
-      const peak = idx === 0 ? 0.08 : 0.036;
+      const peak = idx === 0 ? 0.075 : 0.032;
       const attack = 1.1 + idx * 0.14;
       const release = 5.4;
 
@@ -147,14 +170,20 @@ class AmbientAudioEngine {
       osc.stop(now + release + 0.25);
     });
 
-    // Delicate music-box sparkle notes over each bar
+    // Delicate music-box notes sent softly through the warm echo
     const noteA = MUSIC_BOX_NOTES_HZ[(this.chordIndex * 2) % MUSIC_BOX_NOTES_HZ.length];
     const noteB = MUSIC_BOX_NOTES_HZ[(this.chordIndex * 3 + 1) % MUSIC_BOX_NOTES_HZ.length];
-    this.scheduleBell(noteA, now + 0.9, 0.032, 2.2);
-    this.scheduleBell(noteB, now + 2.7, 0.025, 2.6);
+    this.scheduleBell(noteA, now + 0.85, 0.03, 2.2, true);
+    this.scheduleBell(noteB, now + 2.65, 0.024, 2.5, true);
   }
 
-  private scheduleBell(freq: number, startTime: number, peak: number, decay: number): void {
+  private scheduleBell(
+    freq: number,
+    startTime: number,
+    peak: number,
+    decay: number,
+    withEcho = false
+  ): void {
     const ctx = this.ctx;
     const dest = this.masterGain;
     if (!ctx || !dest) return;
@@ -165,22 +194,45 @@ class AmbientAudioEngine {
     osc.frequency.setValueAtTime(freq, startTime);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.exponentialRampToValueAtTime(peak, startTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(peak, startTime + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + decay);
 
     osc.connect(gain);
     gain.connect(dest);
+    if (withEcho && this.echoSend) {
+      gain.connect(this.echoSend);
+    }
     osc.start(startTime);
-    osc.stop(startTime + decay + 0.1);
+    osc.stop(startTime + decay + 0.12);
   }
 
-  /** Soft micro-chime when the burgundy wax seal breaks open (respects mute state). */
+  /** Soft micro-chime when the rose wax seal breaks open (respects mute state). */
   public playSealChime(): void {
     if (!this.playing || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const notes = [392.0, 523.25, 659.25, 783.99];
     notes.forEach((hz, i) => {
-      this.scheduleBell(hz, now + i * 0.11, 0.045, 1.8);
+      this.scheduleBell(hz, now + i * 0.11, 0.042, 1.8, true);
+    });
+  }
+
+  /** Playful bright chime when feeding `sâu cát` a strawberry (respects mute state). */
+  public playFeedChime(): void {
+    if (!this.playing || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const notes = [587.33, 783.99, 987.77];
+    notes.forEach((hz, i) => {
+      this.scheduleBell(hz, now + i * 0.065, 0.036, 1.2, true);
+    });
+  }
+
+  /** Delicate twinkling chime when tapping a 3D figure charm (respects mute state). */
+  public playFigureSparkle(): void {
+    if (!this.playing || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const notes = [659.25, 880.0, 1174.66];
+    notes.forEach((hz, i) => {
+      this.scheduleBell(hz, now + i * 0.06, 0.03, 1.35, true);
     });
   }
 
@@ -190,18 +242,41 @@ class AmbientAudioEngine {
     const now = this.ctx.currentTime;
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((hz, i) => {
-      this.scheduleBell(hz, now + i * 0.09, 0.036, 1.9);
+      this.scheduleBell(hz, now + i * 0.09, 0.034, 1.9, true);
     });
   }
 
-  /** Subtle festive chime on firework trigger (respects mute state). */
+  /** Subtle festive chime on fireworks button (respects mute state). */
   public playCelebrationChime(): void {
     if (!this.playing || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;
     const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
     notes.forEach((hz, i) => {
-      this.scheduleBell(hz, now + i * 0.08, 0.04, 2.1);
+      this.scheduleBell(hz, now + i * 0.08, 0.038, 2.0, true);
     });
+  }
+
+  /** Soft gentle sky-tap firework sparkle pop (respects mute state). */
+  public playFireworkPop(): void {
+    if (!this.playing || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1180, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.032, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    if (this.echoSend) gain.connect(this.echoSend);
+    osc.start(now);
+    osc.stop(now + 0.22);
+
+    this.scheduleBell(1046.5, now + 0.05, 0.022, 1.1, true);
   }
 }
 
