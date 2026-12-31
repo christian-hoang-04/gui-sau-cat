@@ -116,7 +116,7 @@ export function ActLetterEnvelope({ letter }: ActLetterEnvelopeProps) {
               className="mx-auto flex max-w-[400px] flex-col items-center"
             >
               <div className="envelope-perspective relative w-full">
-                <div className="paper-texture relative h-[238px] w-full overflow-visible rounded-2xl border border-[#DFCFC0] shadow-envelope sm:h-[258px]">
+                <div className="linen-paper bg-[#FBF4EC] relative h-[238px] w-full overflow-visible rounded-2xl border border-[#DFCFC0] shadow-envelope sm:h-[258px]">
                   <div
                     className="absolute inset-0 overflow-hidden rounded-2xl"
                     style={{
@@ -266,22 +266,23 @@ export function ActLetterEnvelope({ letter }: ActLetterEnvelopeProps) {
                 duration: reducedMotion ? 0.2 : 0.65,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="paper-texture relative mx-auto rounded-3xl border border-[#DFCFC0] px-7 py-9 text-ink shadow-envelope sm:px-11 sm:py-11"
+              className="linen-paper bg-[#FBF4EC] relative mx-auto rounded-3xl border border-[#E6D5C1] px-7 py-9 text-[#241A18] shadow-[0_28px_70px_-14px_rgba(8,10,22,0.72),0_0_48px_-12px_rgba(255,226,184,0.26)] sm:px-11 sm:py-11"
+              style={{ backgroundColor: '#FBF4EC' }}
             >
               <button
                 type="button"
                 onClick={handleReset}
                 aria-label="Fold envelope"
-                className="absolute right-3 top-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink/45 transition-colors hover:bg-ink/5 hover:text-ink/80"
+                className="absolute right-3 top-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#5C4944]/75 transition-colors hover:bg-[#332724]/10 hover:text-[#241A18]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <p className="mb-5 font-letter text-lg italic text-rosewax sm:text-xl">
+              <p className="mb-5 font-letter text-lg italic text-[#92364A] sm:text-xl">
                 {letter.salutation}
               </p>
 
-              <div className="space-y-4 font-letter text-[1.01rem] leading-[1.82] text-ink sm:text-[1.05rem]">
+              <div className="space-y-4 font-letter text-[1.02rem] leading-[1.82] text-[#241A18] sm:text-[1.06rem]">
                 {letter.paragraphs.map((paragraph, idx) => (
                   <motion.p
                     key={idx}
@@ -301,7 +302,7 @@ export function ActLetterEnvelope({ letter }: ActLetterEnvelopeProps) {
                 initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.55, delay: reducedMotion ? 0 : 0.6 }}
-                className="mt-8 text-right font-script text-3xl font-semibold text-rosewax"
+                className="mt-8 text-right font-script text-3xl font-semibold text-[#92364A]"
               >
                 {letter.signature}
               </motion.p>
