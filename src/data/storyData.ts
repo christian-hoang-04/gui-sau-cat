@@ -19,17 +19,25 @@ export interface GalleryPhoto {
   compact?: boolean;
 }
 
+export interface LetterContent {
+  envelopeRecipient: string;
+  salutation: string;
+  paragraphs: string[];
+  signature: string;
+}
+
 export interface StoryData {
   brandLabel: string;
   heroName: string;
   photos: GalleryPhoto[];
+  letter: LetterContent;
   fireworkStyles: { id: FireworkStyle; icon: string; ariaLabel: string }[];
 }
 
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * Pure wordless 3D visual photo journey for Chloe (5 verified safe photos).
+ * Pure visual 3D photo journey for Chloe (5 verified safe photos) + exact final letter.
  */
 export const storyData: StoryData = {
   brandLabel: 'Chloe',
@@ -74,6 +82,17 @@ export const storyData: StoryData = {
       compact: true,
     },
   ],
+  letter: {
+    envelopeRecipient: 'gửi Chloe',
+    salutation: 'halu, anh nè',
+    paragraphs: [
+      'anh xin lỗi trước anh hôm nay anh hơi mệt :(, anh biết là xin lỗi cũng không có ý nghĩa gì với em, cơ mà này là điều tốt nhất anh có thể làm rồi',
+      'anh nghĩ là sẽ có nhiều người mún gửi cho em nên anh gửi muộn một chút',
+      'anh biết là em thích cái đẹp :(, mà anh cũng không có giỏi thẩm mỹ, mong là chút xíu này có thể làm em vui hơn một chút nha',
+      'anh chỉ mong năm mới được thấy em cười nhiều hơn, rất mong là anh có thể có thêm nhiều cơ hội để chăm sóc và lo cho em ấy :>',
+    ],
+    signature: 'happi new year :333',
+  },
   fireworkStyles: [
     { id: 'auto', icon: '✨', ariaLabel: 'All firework styles' },
     { id: 'flower', icon: '🌸', ariaLabel: 'Flower burst' },

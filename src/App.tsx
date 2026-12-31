@@ -11,6 +11,7 @@ import { TopBar } from './components/TopBar';
 import { SweetHero } from './components/SweetHero';
 import { GalleryOverlay } from './components/GalleryOverlay';
 import { CaterpillarStage } from './components/CaterpillarStage';
+import { ActLetterEnvelope } from './components/ActLetterEnvelope';
 import { ActFinale } from './components/ActFinale';
 import { LightboxModal } from './components/LightboxModal';
 
@@ -41,6 +42,7 @@ function measureScrollKnots(): ScrollKnot[] {
 
   const gallery = getRect('stage-gallery');
   const caterpillar = getRect('stage-caterpillar');
+  const letter = getRect('stage-letter');
   const finale = getRect('stage-finale');
 
   const raw: ScrollKnot[] = [
@@ -58,6 +60,12 @@ function measureScrollKnots(): ScrollKnot[] {
         ? clampY(caterpillar.top + caterpillar.height * 0.5 - vh * 0.5)
         : maxScroll * 0.57,
       p: 0.57,
+    },
+    {
+      y: letter
+        ? clampY(letter.top + letter.height * 0.5 - vh * 0.5)
+        : maxScroll * 0.76,
+      p: 0.76,
     },
     {
       y: finale
@@ -130,6 +138,14 @@ export default function App() {
       reducedMotion,
       callbacks: {
         onSelectPhoto: (index) => setLightboxIndex(index),
+        onFigureTap: (kind) => {
+          if (kind === 'envelopeCharm') {
+            document.getElementById('stage-letter')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            });
+          }
+        },
       },
     });
     controllerRef.current = controller;
@@ -275,6 +291,8 @@ export default function App() {
         <GalleryOverlay photos={storyData.photos} />
 
         <CaterpillarStage onFeed={handleFeed} />
+
+        <ActLetterEnvelope letter={storyData.letter} />
 
         <ActFinale
           fireworkStyles={storyData.fireworkStyles}
