@@ -85,15 +85,15 @@ export interface StoryData {
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * Warm, breezy, respectful friend-safe copy for Lưu Trí Tâm (`sâu cát`).
+ * Warm, breezy, respectful copy for Lưu Trí Tâm (`bạn Chloe Liu`).
  * - ONLY the 5 safe photos (`hero.jpg`, `champagne-satin.jpg`, `smile-01..03.jpg`).
  * - Zero stats, zero timestamps, zero fight replays, zero heavy romantic clichés.
  */
 export const storyData: StoryData = {
-  brandLabel: 'gửi sâu cát',
+  brandLabel: 'gửi bạn Chloe Liu',
   hero: {
-    title: 'gửi sâu cát,',
-    subtitle: 'cuối năm rùi, làm góc nhỏ này chúc Tâm năm mới vui vẻ nha 🥺',
+    title: 'gửi bạn Chloe Liu,',
+    subtitle: 'cuối năm rùi, làm góc nhỏ này chúc bạn Tâm năm mới vui vẻ nha 🥺',
     scrollAriaLabel: 'kéo xuống xem tiếp',
   },
   gallery: {
@@ -104,7 +104,7 @@ export const storyData: StoryData = {
         aspect: 1.499,
         objectPosition: '55% 25%',
         caption: 'ly matcha dâu nhìn dịu mắt ghê',
-        alt: 'sâu cát cầm điện thoại bên ly matcha dâu',
+        alt: 'bạn Chloe Liu cầm điện thoại bên ly matcha dâu',
       },
       {
         id: 'champagne-satin',
@@ -144,12 +144,11 @@ export const storyData: StoryData = {
     ],
   },
   caterpillar: {
-    title: 'góc nhỏ của sâu cát',
-    feedButton: 'cho sâu cát ăn dâu 🍓',
+    title: 'góc nhỏ của bạn Chloe Liu',
+    feedButton: 'tặng bạn Chloe Liu trái dâu 🍓',
     feedLines: [
       'măm măm ngon quá 🥺',
       'ăn dâu xong hết mệc rùi nè',
-      '“Game là dễ”',
       'k nhận gì chỉ nhận bạn xịn',
       'cười lên cái coi nè ✨',
       'năm mới ngủ sớm hơn xíu nha',
@@ -157,33 +156,33 @@ export const storyData: StoryData = {
     notes: [
       {
         id: 'thank-you',
-        label: 'cảm ơn sâu cát',
-        text: 'cảm ơn vì mấy buổi tối nói chuyện siêu vui, làm mấy ngày cuối năm tự nhiên đỡ chán hẳn á.',
+        label: 'cảm ơn bạn Chloe Liu',
+        text: 'cảm ơn em rất nhiều vì nhiều buổi tối nói chuyện nhó, anh rất là vui, anh rất là biết ơn luôn ấy',
       },
       {
         id: 'new-year-wish',
-        label: 'chúc cho năm mới',
-        text: 'chúc Tâm qua 2027 lúc nào cũng khoẻ, ăn ngon, ngủ sớm hơn xíu và bớt mệc nha.',
+        label: 'chúc bạn Tâm',
+        text: 'chúc bạn Tâm năm mới lúc nào cũng vui vẻ nhó',
       },
       {
         id: 'always-cheerful',
-        label: 'lúc nào cũng vui vẻ',
-        text: 'bữa nào hơi mệt cứ nghỉ ngơi thoải mái nha, lúc nào cũng có bạn xịn nghe kể chuyện nè ✨',
+        label: 'gửi bạn Chloe Liu',
+        text: 'em cũng cố gắng lắm rồi, nỗ lực lắm rồi ấy, em rất xứng đáng được yêu thương nè',
       },
     ],
   },
   friendlyBreak: {
-    quote: '“Game là dễ · k nhận gì chỉ nhận bạn xịn”',
-    line: 'chúc sâu cát năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
+    quote: '“k nhận gì chỉ nhận bạn xịn”',
+    line: 'chúc bạn Chloe Liu năm mới toàn gặp chuyện vui với mấy ngày trời đẹp thui nè ✨',
   },
   letter: {
-    envelopeRecipient: 'gửi Tâm',
+    envelopeRecipient: 'gửi bạn Chloe Liu',
     sealHint: 'chạm nhẹ để mở nha',
-    salutation: 'gửi sâu cát,',
+    salutation: 'gửi bạn Chloe Liu,',
     sentences: [
-      'năm 2026 sắp hết rùi, làm góc nhỏ này gửi chúc mừng năm mới sâu cát nè.',
-      'cảm ơn vì mấy ngày cuối năm đã nói chuyện vui vẻ, gửi bao nhiêu tấm hình dễ thương làm mấy ngày bình thường tự nhiên vui hơn hẳn á.',
-      'chúc Tâm sang 2027 thật nhiều sức khoẻ, ngủ ngon hơn, ăn thật nhiều món ngon và ngày nào cũng cười thật tươi nha ✨',
+      'năm 2026 sắp hết rùi, làm góc nhỏ này gửi chúc mừng năm mới bạn Chloe Liu nè.',
+      'cảm ơn em rất nhiều vì nhiều buổi tối nói chuyện nhó, anh rất là vui và rất là biết ơn luôn ấy.',
+      'chúc bạn Tâm sang 2027 lúc nào cũng vui vẻ, thật nhiều sức khoẻ, ngủ ngon hơn và ngày nào cũng cười thật tươi nha ✨',
     ],
     signature: 'một bạn xịn ✨',
     psTrigger: 'mở dòng nhỏ xíu này nè',
@@ -192,12 +191,12 @@ export const storyData: StoryData = {
   figureWhispers: {
     sunCharm: 'cười xinh như nắng nè ☀️',
     matchaCup: 'bữa nào uống matcha dâu nha 🍓',
-    moonCharm: 'tối nay ngủ ngon nha sâu cát 🌙',
+    moonCharm: 'tối nay ngủ ngon nha bạn Chloe Liu 🌙',
     envelopeCharm: 'mở thư chúc năm mới nè 💌',
   },
   finale: {
     titleBefore: 'sắp qua 2027 rùi nè',
-    titleAfter: 'năm mới bình an nha sâu cát ✨',
+    titleAfter: 'năm mới bình an nha bạn Chloe Liu ✨',
     countdownTargetISO: '2027-01-01T00:00:00+07:00',
     grandShowButton: 'bắn màn pháo hoa lớn 🎇',
     grandShowReplayButton: 'bắn lại màn lớn nữa nè 🎇',
@@ -215,12 +214,12 @@ export const storyData: StoryData = {
     seededWishes: [
       {
         id: 'seed-1',
-        text: 'năm 2027 sâu cát ngủ ngon hơn và cười thiệt tươi',
+        text: 'chúc bạn Tâm năm mới lúc nào cũng vui vẻ nhó',
         createdAt: '2026-12-31',
       },
       {
         id: 'seed-2',
-        text: 'lúc nào cũng khoẻ, ăn ngon và bớt mệc nha',
+        text: 'bạn Chloe Liu luôn ngủ ngon, khoẻ và cười thiệt tươi',
         createdAt: '2026-12-31',
       },
       {
@@ -229,6 +228,6 @@ export const storyData: StoryData = {
         createdAt: '2026-12-31',
       },
     ],
-    footerNote: 'gửi sâu cát · chúc mừng năm mới 2027 ✨',
+    footerNote: 'gửi bạn Chloe Liu · chúc mừng năm mới 2027 ✨',
   },
 };

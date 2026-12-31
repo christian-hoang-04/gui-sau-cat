@@ -11,7 +11,7 @@ interface CaterpillarStageProps {
 }
 
 /**
- * Wide-open stage framing the smiling 3D `sâu cát` caterpillar & 3D strawberry matcha cup,
+ * Wide-open stage framing the smiling 3D caterpillar & 3D strawberry matcha cup,
  * followed by 3 ultra-clean editorial lines of gratitude & what he learned from her.
  * Zero stat boxes, zero SaaS pills.
  */
